@@ -1,46 +1,59 @@
 from rag_index import split_md
+import pytest
 
-
-def test_split_md_no_heading():
-    text = "这是一段没有标题的纯文本。" * 10
-    result = split_md(text)
-    expect = [("（全文）", text.strip())]
-    assert result == expect
-
-
-def test_no_heading_short_text():
-    text = "太短了"
-    result = split_md(text)
-    assert result == []
-
-
-def test_with_h1_and_headings():
-    text = """
-# 这是一个H1大标题
-这是一段足够长的前言内容，用来测试前言切分。
+PLAIN_TEXT = "这是一段完全没有标题的纯正文文本，长度已经超过二十字了。"
+SHORT_TEXT = "太短了"
+H1_TEXT = """# 这是一个H1大标题
+这是一段足够长的前言内容，用来测试前言切分逻辑，字数必须超过二十个。
 
 ## 第一章
-这是第一章的正文内容,应该超过20个字符才能被切块
+这是第一章的正文内容，如果不超过20个字就会被过滤掉。
 """
-    result = split_md(text)
-    expect = [
-        ("（前言）", "这是一段足够长的前言内容，用来测试前言切分。"),
-        ("第一章", "第一章\n\n这是第一章的正文内容,应该超过20个字符才能被切块"),
-    ]
-    assert result == expect
-
-
-def test_with_headings_only():
-    text = """
-## 第二章
-只有二级标题和内容,内容必须超过20个字符才不会被过滤。
-
+SECTIONS_TEXT = """## 第二章
+这是第二章的正文内容，如果不超过20个字就会被过滤掉。
 ## 第三章
-且内容足够长,内容必须超过20个字符才不会被过滤。
+这是第三章的正文内容，如果不超过20个字就会被过滤掉。
 """
-    result = split_md(text)
-    expect = [
-        ("第二章", "第二章\n\n只有二级标题和内容,内容必须超过20个字符才不会被过滤。"),
-        ("第三章", "第三章\n\n且内容足够长,内容必须超过20个字符才不会被过滤。"),
-    ]
-    assert result == expect
+
+
+@pytest.mark.parametrize(
+    ("text", "expect"),
+    [
+        pytest.param(
+            PLAIN_TEXT,
+            [("（全文）", "这是一段完全没有标题的纯正文文本，长度已经超过二十字了。")],
+            id="plain-text",
+        ),
+        pytest.param(SHORT_TEXT, [], id="too-short"),
+        pytest.param(
+            H1_TEXT,
+            [
+                (
+                    "（前言）",
+                    "这是一段足够长的前言内容，用来测试前言切分逻辑，字数必须超过二十个。",
+                ),
+                (
+                    "第一章",
+                    "第一章\n\n这是第一章的正文内容，如果不超过20个字就会被过滤掉。",
+                ),
+            ],
+            id="intro-and-section",
+        ),
+        pytest.param(
+            SECTIONS_TEXT,
+            [
+                (
+                    "第二章",
+                    "第二章\n\n这是第二章的正文内容，如果不超过20个字就会被过滤掉。",
+                ),
+                (
+                    "第三章",
+                    "第三章\n\n这是第三章的正文内容，如果不超过20个字就会被过滤掉。",
+                ),
+            ],
+            id="sections-only",
+        ),
+    ],
+)
+def test_split_md(text, expect):
+    assert split_md(text) == expect
