@@ -104,6 +104,8 @@ def _enable_sqlite_fk(dbapi_connection, connection_record):
     cursor.close()
 
 
-Base.metadata.create_all(engine)
+def init_db():
+    Base.metadata.create_all(engine)
+
+
 SessionLocal = sessionmaker(bind=engine)
-print("建好了:", DB_PATH)
