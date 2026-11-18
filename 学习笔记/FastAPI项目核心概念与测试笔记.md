@@ -124,15 +124,19 @@ GET /api/homepage → get_homepage
 
 登记进 `app.routes`。
 
-类似地，以下代码也会在导入时执行：
+类似地，以下配置代码也会在导入时执行：
 
 ```python
 load_dotenv(...)
 engine = create_engine(...)
-Base.metadata.create_all(engine)
+SessionLocal = sessionmaker(bind=engine)
 ```
 
-这里要注意：**路由函数被注册，不等于它被调用**。
+这里要注意：
+
+- `create_engine()` 主要是在构造引擎和连接池配置，不等于已经读取或修改数据库；
+- 当前项目已把 `Base.metadata.create_all(engine)` 从导入阶段移到显式 `init_db()`；
+- **路由函数被注册，不等于它被调用**。
 
 ### 3.2 uvicorn 请求到来时
 
@@ -230,34 +234,28 @@ app = FastAPI(lifespan=lifespan)
 
 当前 `main.py` 创建 `FastAPI(...)` 时没有传 `lifespan`，因此没有自定义应用级启动、关闭逻辑。
 
-当前 `models.py` 在模块顶层执行：
+`models.py` 原来在模块顶层执行建表，2026-11-17 已改成显式函数：
 
 ```python
-Base.metadata.create_all(engine)
+def init_db():
+    Base.metadata.create_all(engine)
 ```
 
-所以它是“导入模块时执行”，不是 lifespan：
-
-```python
-from main import app
-```
-
-即使不启动 uvicorn，这个行为也会发生。
+因此现在导入 `models` 不会自动建表。现有开发库和线上库已经有表；将来需要初始化空数据库时，必须主动调用 `init_db()`。
 
 ### 4.3 本地开发可考虑的 lifespan 写法
 
-下面只是重构示例，不代表当前代码：
+如果以后要把初始化接到应用启动阶段，可以改成类似下面；当前代码还没有采用：
 
 ```python
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from models import Base, engine
+from models import engine, init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 本地开发：创建缺失的表
-    Base.metadata.create_all(engine)
+    init_db()
     app.state.cache_ready = True
 
     yield
@@ -474,27 +472,44 @@ def test_login_and_me(client, test_user):
 
 ### 7.1 当前项目测试现状
 
-项目内目前有：
+截至 2026-11-18，正式测试结构已经建立：
 
-- `test.py`：异常类型演示脚本；
-- `testmodels.py`：打印数据库表结构；
-- `testmodeldata.py`：查看数据库数据；
+- `tests/conftest.py`：临时 SQLite、测试会话工厂、`TestClient`；
+- `tests/test_split_md.py`：6 个参数化纯函数用例；
+- `tests/test_posts.py`：文章列表只返回已发布内容；
+- `requirements-dev.txt`：运行时依赖 + `pytest==9.2.0`。
 
-这些不是正式的 pytest 测试套件：
+当前共 7 个 pytest 节点通过：
 
-- 没有 `test_` 开头的测试函数；
-- 没有 `tests/` 目录；
-- 没有 `conftest.py`；
-- `requirements.txt` 还没有 pytest；
-- 测试脚本会直接操作或查看真实数据库。
+```text
+7 passed
+```
+
+`test.py`、`testmodels.py` 等根目录脚本仍是手工观察脚本，不属于正式测试套件。
+
+这里的 7 个 pytest 节点不等于 B1 的 7 类验收行为：6 个节点来自 `split_md` 参数化，只对应其中一类行为。
 
 ### 7.2 安装和运行
 
 ```powershell
 cd E:\测试\FastAPItest
-.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+运行单个文件：
+
+```powershell
+python -m pytest tests/test_posts.py -v
+```
+
+只运行一个测试节点：
+
+```powershell
+python -m pytest tests/test_posts.py::test_get_posts_returns_only_published -v
+```
+
+`::` 后面的内容是 pytest 节点 ID，用于从文件、测试类、测试函数或参数化 ID 中精确选择目标。
 
 ### 7.3 最基本的测试
 
@@ -544,16 +559,31 @@ from rag_index import split_md
 
 
 @pytest.mark.parametrize(
-    "text, minimum_chunks",
+    ("text", "expected"),
     [
-        ("普通正文内容足够长，应该形成一个全文块。", 1),
-        ("## 标题\n\n这是超过二十个字符的正文内容。", 1),
-        ("太短", 0),
+        pytest.param(
+            "一二三四五六七八九十一二三四五六七八九",
+            [],
+            id="body-19",
+        ),
+        pytest.param(
+            "一二三四五六七八九十一二三四五六七八九十",
+            [("（全文）", "一二三四五六七八九十一二三四五六七八九十")],
+            id="body-20",
+        ),
     ],
 )
-def test_split_md_cases(text, minimum_chunks):
-    assert len(split_md(text)) >= minimum_chunks
+def test_split_md_cases(text, expected):
+    assert split_md(text) == expected
 ```
+
+参数 ID 会成为节点的一部分：
+
+```text
+tests/test_split_md.py::test_split_md_cases[body-19]
+```
+
+边界数据比“至少一个块”更精确：19 字必须为空，20 字必须保留。
 
 ### 7.6 测试异常
 
@@ -570,17 +600,23 @@ def test_missing_cookie():
     assert error.value.status_code == 401
 ```
 
-### 7.7 monkeypatch 避免真实外部请求
+### 7.7 monkeypatch 临时替换真实依赖
 
 ```python
-def test_rag_without_network(monkeypatch):
+def test_repository_uses_test_database(monkeypatch, test_session_factory):
+    import dependencies
     import main
 
-    monkeypatch.setattr(main, "rag_search", lambda question, k: [])
-    assert main.rag_search("测试", 3) == []
+    monkeypatch.setattr(main, "SessionLocal", test_session_factory)
+    monkeypatch.setattr(dependencies, "SessionLocal", test_session_factory)
+
+    assert main.SessionLocal is test_session_factory
+    assert dependencies.SessionLocal is test_session_factory
 ```
 
-这只能验证替换行为。真正测试聊天流时，还需要替换 `httpx.AsyncClient`，或把上游客户端做成可注入依赖。
+`monkeypatch` 只负责临时替换 Python 名字，测试结束后自动恢复。它不是数据库，也不会撤销已经写入数据库的数据。
+
+替换目标必须是代码实际读取名字的位置。`main.py` 和 `dependencies.py` 都执行过 `from models import SessionLocal`，因此必须分别替换。
 
 ---
 
@@ -588,62 +624,60 @@ def test_rag_without_network(monkeypatch):
 
 ### 8.1 不能直接使用真实 `blog.db`
 
-当前 `models.py` 在导入时连接 `blog.db` 并执行 `create_all`。
-
-如果接口测试直接使用它，可能导致：
+测试如果直接使用真实 `blog.db`，可能导致：
 
 - 真实文章被修改；
 - 登录会话被删除；
 - 测试用户混入开发数据库；
 - 测试顺序影响结果。
 
-### 8.2 当前代码可先采用的测试夹具思路
+`models.py` 已把导入时建表改成显式 `init_db()`。`create_engine()` 本身是惰性的，不会再因导入模型而执行建表。
 
-下面示例用于说明，不是当前代码的现成实现：
+### 8.2 当前项目的实际测试夹具
 
 ```python
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-import main
-import dependencies
-from models import Base
-
-
 @pytest.fixture
-def test_client(tmp_path, monkeypatch):
+def test_session_factory(tmp_path, monkeypatch):
     db_file = tmp_path / "test.db"
     test_engine = create_engine(f"sqlite:///{db_file.as_posix()}")
-    TestingSession = sessionmaker(bind=test_engine)
-
     Base.metadata.create_all(test_engine)
+    TestingSession = sessionmaker(bind=test_engine)
 
     monkeypatch.setattr(main, "SessionLocal", TestingSession)
     monkeypatch.setattr(dependencies, "SessionLocal", TestingSession)
 
+    try:
+        yield TestingSession
+    finally:
+        test_engine.dispose()
+
+
+@pytest.fixture
+def client(test_session_factory):
     with TestClient(main.app) as client:
         yield client
-
-    test_engine.dispose()
 ```
 
-这能避免测试请求查询真实数据库，但导入 `main` 时，`models.py` 顶层仍会先连接真实 `blog.db` 并执行 `create_all`。
+关键点：
 
-因此更长期的方案是把数据库配置改成可注入的环境变量或应用工厂，并把 `create_all` 移出模块导入阶段。
+- 使用文件型临时 SQLite，避免 TestClient 跨线程时出现内存库连接不共享；
+- 同时替换 `main.SessionLocal` 与 `dependencies.SessionLocal`；
+- `client` 依赖 `test_session_factory`，保证先替换会话工厂，再创建 TestClient；
+- `yield` 后执行 `dispose()`，释放连接池和 SQLite 文件句柄；
+- `tmp_path` 和 `monkeypatch` 的清理由 pytest 自动负责。
+
+已实测：测试通过前后，真实 `blog.db` 的大小和修改时间不变。
 
 ### 8.3 推荐的正式结构
 
 ```text
 tests/
 ├─ conftest.py
-├─ test_homepage.py
 ├─ test_posts.py
-├─ test_auth.py
-├─ test_conversations.py
-└─ test_rag.py
+└─ test_split_md.py
 ```
+
+后续按认证、会话越权、RAG 边界继续增加文件，不要提前创建空壳。
 
 ---
 
@@ -651,7 +685,7 @@ tests/
 
 ### 文章公开性
 
-- `GET /api/post` 只返回 `status="published"` 的文章。
+- ✅ `GET /api/post` 只返回 `status="published"` 的文章。
 - `GET /api/post/{id}` 对草稿返回 404。
 - 不存在的文章返回 404。
 
@@ -669,9 +703,10 @@ tests/
 
 ### 纯函数
 
-- `split_md` 对普通全文返回一个块。
-- `split_md` 对有 `##`、`###` 的文本正确切块。
-- 过短的块被过滤。
+- ✅ `split_md` 对普通全文返回一个块。
+- ✅ `split_md` 对有 `##` 的文本正确切块。
+- ✅ 19 字被过滤，20 字保留。
+- `###` 和代码围栏中的 `##` 尚未定义验收规则。
 
 ### RAG
 
@@ -949,28 +984,25 @@ Codex 会把会话事件写入本地 JSONL：
 
 ## 14. 建议的下一步
 
-### 第一步：先写纯函数测试
+### 已完成
 
-- `split_md`
-- 缓存命中率计算
-- token 百分比计算
-- 其他无数据库、无网络的函数
+- `split_md` 主要行为与 19 / 20 字边界；
+- 临时数据库 fixture；
+- `GET /api/post` 只返回已发布文章；
+- 真实 `blog.db` 未被测试修改。
 
-### 第二步：建立临时数据库 fixture
-
-- 使用 `tmp_path`
-- 统一替换 `SessionLocal`
-- 每个测试独立数据库
-- 测试结束释放 engine
-
-### 第三步：测试认证和权限
+### 下一步
 
 - 未登录 401
-- 已登录 200
 - 越权 404
-- 草稿 404
+- 草稿详情 404
+- 跨用户删除文章 404，并验证资源仍存在
+- 跨用户读取会话 404
+- `rag_search` 阈值过滤
 
-### 第四步：最后测试流式接口
+### 最后
+
+- 流式接口测试
 
 流式测试成本最高，应先把认证、数据库和纯逻辑测试稳定下来。
 

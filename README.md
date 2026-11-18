@@ -66,7 +66,7 @@ flowchart TD
 
 ```bash
 git clone https://github.com/hanliangd/walunt-blog.git
-cd  walunt-blog
+cd walunt-blog
 ```
 
 建虚拟环境（**别装进系统 Python**）：
@@ -119,10 +119,10 @@ cp .env.example .env
 ### 3.初始化数据库与索引
 
 ```bash
-python models.py
+python -c "from models import init_db; init_db()"
 ```
 
-*(说明：运行后会自动生成 `blog.db`)*
+*(说明：`models.py` 不再在导入时自动建表，需要显式调用 `init_db()` 生成空数据库。已有 `blog.db` 的项目不需要重复执行。)*
 
 ```
 python rag_index.py
@@ -138,7 +138,23 @@ uvicorn main:app --reload
 
 打开浏览器访问 http://127.0.0.1:8000/static/login.html 即可
 
-> **首次使用请在登录页点击「去注册一个」创建账号。**
+> 注册接口默认关闭（`ALLOW_REGISTER=0`）。需要本地创建账号时，应先在 `.env.local` 中显式开启，完成注册后再关闭；线上不要长期开放注册。
+
+### 5.运行测试
+
+安装开发依赖：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+运行完整测试：
+
+```powershell
+python -m pytest -q
+```
+
+测试使用独立临时 SQLite，不会写入真实 `blog.db`。
 
 ## 技术栈
 
@@ -156,12 +172,13 @@ uvicorn main:app --reload
 
 ```text
 main.py          # 路由与 API 入口
-models.py        # ORM 模型 + 建表逻辑
+models.py        # ORM 模型 + 显式 init_db()
 security.py      # Argon2 密码哈希
 dependencies.py  # 认证依赖 (Session)
 rate_limit.py    # 滑动窗口限流器
 rag.py           # 检索逻辑（请求时实时调用）
 rag_index.py     # 离线建索引脚本（切块+向量化）
+tests/           # pytest 测试与隔离夹具
 static/          # 原生前端 HTML/CSS/JS
 学习笔记/         # 我的踩坑与开发记录
 ```
@@ -184,4 +201,4 @@ static/          # 原生前端 HTML/CSS/JS
 
 - RAG 索引更新为手动触发脚本（尚未实现发文章自动触发增量索引）。
 
-- 尚未部署到云服务器，使用 SQLite 与本地 Chroma 文件。
+- 已部署到阿里云轻量服务器；ICP 备案于 2026-11-18 通过，DNS 与 HTTPS 仍待配置，公安联网备案待办理。
