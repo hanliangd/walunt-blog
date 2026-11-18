@@ -14,6 +14,10 @@ SECTIONS_TEXT = """## 第二章
 ## 第三章
 这是第三章的正文内容，如果不超过20个字就会被过滤掉。
 """
+SECTION_BELOW_MIN_TEXT = """## 第一章
+一二三四五六七八九十一二三四五六七八九"""
+SECTION_AT_MIN_TEXT = """## 第一章
+一二三四五六七八九十一二三四五六七八九十"""
 
 
 @pytest.mark.parametrize(
@@ -52,6 +56,21 @@ SECTIONS_TEXT = """## 第二章
                 ),
             ],
             id="sections-only",
+        ),
+        pytest.param(
+            SECTION_BELOW_MIN_TEXT,
+            [],
+            id="section-body-19",
+        ),
+        pytest.param(
+            SECTION_AT_MIN_TEXT,
+            [
+                (
+                    "第一章",
+                    "第一章\n\n一二三四五六七八九十一二三四五六七八九十",
+                )
+            ],
+            id="section-body-20",
         ),
     ],
 )
