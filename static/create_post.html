@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <title>写文章 - 宝藏之地</title>
-    <link rel="stylesheet" href="./base修改版.css" />
-    <link rel="stylesheet" href="./card.css" />
+    <link rel="stylesheet" href="/static/base修改版.css" />
+    <link rel="stylesheet" href="/static/card.css" />
     <!-- 借用一下你刚才的 post.css 里面的大卡片样式 -->
-    <link rel="stylesheet" href="./post.css" />
+    <link rel="stylesheet" href="/static/post.css" />
     <!-- 引入笔记页的排版样式，为了让右侧预览长得和最终文章页一模一样 -->
-    <link rel="stylesheet" href="./notes/note.css" />
-    <link rel="stylesheet" href="./editor.css" />
-    <script src="./theme-toggle.js?v=20261106-1"></script>
+    <link rel="stylesheet" href="/static/notes/note.css" />
+    <link rel="stylesheet" href="/static/editor.css" />
+    <script src="/static/theme-toggle.js?v=20261106-1"></script>
   </head>
   <body class="post-page">
     <div class="post-bg" aria-hidden="true"></div>
@@ -67,8 +67,8 @@
       </section>
     </main>
     <!-- 引入 Markdown 解析和防 XSS 的库 -->
-    <script src="./vendor/marked.min.js"></script>
-    <script src="./vendor/purify.min.js"></script>
+    <script src="/static/vendor/marked.min.js"></script>
+    <script src="/static/vendor/purify.min.js"></script>
     <script>
       // 编辑器工具栏逻辑
       function wrap(before, after = before) {
