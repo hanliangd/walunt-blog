@@ -18,6 +18,7 @@
   </head>
   <body>
     <!-- 共用导航栏 -->
+    {% block nav %}
     <header>
       <div class="head card-glass">
         <a href="/" class="logo">
@@ -39,7 +40,7 @@
         </div>
       </div>
     </header>
-
+    {% endblock %}
     <!-- 每页主体 -->
     {% block content %}{% endblock %}
 
