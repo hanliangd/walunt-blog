@@ -6,7 +6,7 @@ import os
 from dotenv import load_dotenv
 from pathlib import Path
 from models import SessionLocal, User, Post, SessionToken
-from sqlalchemy import select
+from sqlalchemy import func, select
 from security import hash_password
 from security import verify_password
 from sqlalchemy.exc import IntegrityError
@@ -20,6 +20,8 @@ from models import Conversation, Message
 from generate_title import _fill_title
 import asyncio
 from rag import rag_search
+from fastapi import Request
+from fastapi.templating import Jinja2Templates
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "blog.db"
@@ -47,6 +49,8 @@ app = FastAPI(
 )
 app.mount("/static", StaticFiles(directory=str(static_dir), html=True), name="static")
 _bg_tasks: set = set()  # 关键：不留引用，任务可能被 GC 掉
+
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))  # 绝对路径
 
 
 def _spawn(coro):
@@ -132,8 +136,8 @@ class UserLogin(BaseModel):
 
 
 @app.get("/", include_in_schema=False)
-def read_root():
-    return RedirectResponse("/static/index.html", status_code=307)
+def index_page(request: Request):
+    return templates.TemplateResponse(request, "index.html", get_homepage())
 
 
 @app.get("/notes/{name}.md")
@@ -148,13 +152,17 @@ def get_note_md(name: str):
 
 @app.get("/api/homepage", response_model=HomepageResponse)
 def get_homepage():
+    with SessionLocal() as session:
+        articles = session.scalar(
+            select(func.count()).select_from(Post).where(Post.status == "published")
+        )
     return {
         "profile": {
             "name": "walunt",
             "bio": "大学就读于安徽理工大学信息安全专业25-1班，目标AI全栈工程师。",
             "avatar": "/static/img/IMG_20260710_155439.png",
         },
-        "stats": {"articles": 17, "talks": 23, "photos": 7},
+        "stats": {"articles": articles, "talks": 0, "photos": 0},
         "music": {
             "title": "不问天",
             "artist": "说说Crystal",

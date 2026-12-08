@@ -1,0 +1,213 @@
+{# 继承父模板 #} {% extends "base.html" %}
+
+<!-- 往模板填标题 -->
+{% block title %}walunt的宝藏之地{% endblock %}
+
+<!-- 往模板填css -->
+{% block css %}
+<link rel="stylesheet" href="/static/card.css?v=20261013-10" />
+<link rel="stylesheet" href="/static/index修改版.css?v=20261113-3" />
+{% endblock %}
+
+<!-- 往模板里填主体内容 -->
+{% block content %}
+<!-- 背景两层（fixed 定位，放哪都行） -->
+<div class="bg-layer"></div>
+<div class="bg-layer bg-layer--b" id="bgB"></div>
+
+<!-- 自己再开一个 header：让 header .box / header .picture / header nav 这些选择器依然成立 -->
+<header>
+  <nav>
+    <input
+      type="text"
+      placeholder="搜寻标题 、描述或标签……"
+      class="card-glass"
+    />
+    <span class="iconfont">&#xe602;</span>
+  </nav>
+  <div class="box">
+    <div class="content1 card-glass">
+      <div class="column1">
+        <div class="img">
+          <img src="{{ profile.avatar }}" alt="{{ profile.name }}" />
+        </div>
+        <div class="profile">
+          <h2>{{ profile.name }}</h2>
+          <p>{{ profile.bio }}</p>
+        </div>
+      </div>
+      <div class="column2">
+        <div class="count">
+          <a href="/post">
+            <span>{{ stats.articles }}</span>
+            <span>文章</span>
+          </a>
+          <a href="">
+            <span>{{ stats.talks }}</span>
+            <span>杂谈</span>
+          </a>
+          <a href="">
+            <span>{{ stats.photos }}</span>
+            <span>照片</span>
+          </a>
+        </div>
+        <div class="login">
+          <a href="">
+            <span class="iconfont">&#xe60c;</span>
+          </a>
+          <a href="">
+            <span class="iconfont">&#xe615;</span>
+          </a>
+          <a href="">
+            <span class="iconfont">&#xe72b;</span>
+          </a>
+          <a href="">
+            <span class="iconfont">&#xe66f;</span>
+          </a>
+          <a href="">
+            <span class="iconfont">&#xe882;</span>
+          </a>
+          <a href="">
+            <span class="iconfont">&#xec7d;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="content2 card-glass">
+      <div class="song">
+        <img src="{{ music.cover }}" alt="{{ music.title }}" />
+        <div class="media-name">
+          <div>CLOUD MUSIC</div>
+          <h2>{{ music.title }}</h2>
+          <span>{{ music.artist }}</span>
+        </div>
+      </div>
+      <p>{{ music.lyric }}</p>
+      <div class="timeline">
+        <span> 00:00 </span>
+        <div>
+          <span></span>
+        </div>
+        <span> 04:16 </span>
+      </div>
+      <div class="control">
+        <span class="iconfont"> &#xe63c; </span>
+        <div>
+          <span class="iconfont">&#xe620;</span>
+        </div>
+        <span class="iconfont"> &#xe63e; </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="subject">
+    {% for ch in motto %}<span>{{ ch }}</span>{% endfor %}
+  </div>
+  <div class="picture">
+    {% for group in photos|batch(3) %}
+    <li>
+      <div class="card-glass">
+        {% for p in group %}
+        <img src="{{ p.src }}" alt="{{ p.alt }}" />
+        {% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+    <li>
+      <div
+        class="card-glass theme-card"
+        id="themeCard"
+        role="button"
+        tabindex="0"
+      >
+        <div class="moon" aria-hidden="true">
+          <i class="day"></i><i class="night"></i> <em class="day">☀️</em
+          ><em class="night">🌙</em>
+        </div>
+        <h3 class="theme-title">日间模式</h3>
+        <p class="theme-sub">晨光熹微</p>
+      </div>
+    </li>
+  </div>
+  <div class="status-bar">
+    <div class="status-bar__clock" id="clock">00:00:00</div>
+    <div class="status-bar__main">
+      <div class="status-bar__uptime">
+        <span class="dot-live"></span>
+        <span>系统已稳定运行：<b id="uptime"></b></span>
+      </div>
+      <div class="status-bar__stack">
+        <span class="chip"><i style="--c: #059669"></i>FastAPI</span>
+        <span class="chip"><i style="--c: #f59e0b"></i>原生 JS</span>
+        <span class="chip"><i style="--c: #0ea5e9"></i>SQLite</span>
+        <span class="chip"><i style="--c: #8b5cf6"></i>SSE 流式</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .chat-fab {
+    position: fixed;
+    left: 24px;
+    bottom: 28px;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: linear-gradient(
+      135deg,
+      rgba(99, 102, 241, 0.95),
+      rgba(139, 92, 246, 0.95)
+    );
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 22px rgba(79, 70, 229, 0.38);
+    backdrop-filter: blur(10px);
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .chat-fab:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 10px 28px rgba(79, 70, 229, 0.5);
+  }
+  .chat-fab:active {
+    transform: scale(0.97);
+  }
+  .chat-fab svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (max-width: 768px) {
+    .chat-fab {
+      left: 12px;
+      bottom: 14px;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+  }
+</style>
+<a href="/chat" class="chat-fab" title="和 AI 助手聊聊">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4.2-.9L3 20.5l1.5-4.2A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"
+    />
+  </svg>
+  <span>AI 对话</span>
+</a>
+{% endblock %} {% block scripts %}
+<script type="module" src="/static/status-bar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+<script src="/static/render.js"></script>
+{% endblock %}

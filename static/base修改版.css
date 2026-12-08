@@ -1,76 +1,84 @@
-body,body *{
-    margin: 0;
-    padding: 0;
-    font-family: "Noto Serif SC", "Noto Serif SC Fallback";
-    letter-spacing: 1px;
+body,
+body * {
+  margin: 0;
+  padding: 0;
+  font-family: "Noto Serif SC", "Noto Serif SC Fallback";
+  letter-spacing: 1px;
 }
-:root{
-    /* ===== 你的原始颜色（完全保留，一个 lab 值都不改） ===== */
-    --color-ziti:lab(7.78673% 1.82345 -15.0537);
-    --color-bule:lab(38.4009% 52.6132 -92.3857);
-    --color2-bule:lab(60% 30 -60);
-    --color-font:lab(26.9569% -1.47016 -15.6993);
-    --color2-font:lab(49.5493% 79.8381 2.31768);
-    --color-control:lab(48.295% 38.3129 -81.9673);
-    
-    /* ===== 新增变量（只提取你 index.css 里的硬编码值） ===== */
-    --bg-white-06: rgba(255, 255, 255, 0.45);   /* 名字来自原来的 0.6；为强化玻璃感已调低到 0.45 */
-    --bg-white-05: rgba(255, 255, 255, 0.5);
-    --bg-white-04: rgba(255, 255, 255, 0.4);
-    --bg-dark-purple: #2a2845;
-    --text-white: #ffffff;
-    --text-black-08: rgba(0, 0, 0, 0.8);
-    --border-purple: #c4b5fd;
-    --shadow-light: 0 2px 12px rgba(0, 0, 0, 0.08);
-    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.06);
-    --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.12);
-    --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.5);
-    --shadow-media: 0 4px 16px rgba(0, 0, 0, 0.08);
-    --gradient-dark: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
-    --gradient-text: linear-gradient(135deg, #4facfe, #00f2fe, #f093fb);
-    --bg-progress: rgba(0, 0, 0, 0.1);
-    --glow-blue: 0 0 10px rgba(100, 200, 255, 0.4), 0 0 40px rgba(100, 200, 255, 0.2), 0 0 80px rgba(100, 200, 255, 0.1);
+:root {
+  /* ===== 你的原始颜色（完全保留，一个 lab 值都不改） ===== */
+  --color-ziti: lab(7.78673% 1.82345 -15.0537);
+  --color-bule: lab(38.4009% 52.6132 -92.3857);
+  --color2-bule: lab(60% 30 -60);
+  --color-font: lab(26.9569% -1.47016 -15.6993);
+  --color2-font: lab(49.5493% 79.8381 2.31768);
+  --color-control: lab(48.295% 38.3129 -81.9673);
 
-    /* ===== 【新增 · 抽取自 xhs卡片示例.html】卡片设计系统令牌 =====
+  /* ===== 新增变量（只提取你 index.css 里的硬编码值） ===== */
+  --bg-white-06: rgba(
+    255,
+    255,
+    255,
+    0.45
+  ); /* 名字来自原来的 0.6；为强化玻璃感已调低到 0.45 */
+  --bg-white-05: rgba(255, 255, 255, 0.5);
+  --bg-white-04: rgba(255, 255, 255, 0.4);
+  --bg-dark-purple: #2a2845;
+  --text-white: #ffffff;
+  --text-black-08: rgba(0, 0, 0, 0.8);
+  --border-purple: #c4b5fd;
+  --shadow-light: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.06);
+  --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.12);
+  --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.5);
+  --shadow-media: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --gradient-dark: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+  --gradient-text: linear-gradient(135deg, #4facfe, #00f2fe, #f093fb);
+  --bg-progress: rgba(0, 0, 0, 0.1);
+  --glow-blue:
+    0 0 10px rgba(100, 200, 255, 0.4), 0 0 40px rgba(100, 200, 255, 0.2),
+    0 0 80px rgba(100, 200, 255, 0.1);
+
+  /* ===== 【新增 · 抽取自 xhs卡片示例.html】卡片设计系统令牌 =====
        原站的每个卡片都是这一串工具类拼出来的：
          rounded-3xl bg-white/40 dark:bg-slate-800/50 backdrop-blur-md
          border border-white/40 dark:border-white/10 shadow-xl overflow-hidden
        这里把它们固化成变量：index修改版.css 与 card.css 统一引用，
        以后调卡片只需要改这一段。
        （card.css 里有同名默认值，两处数值保持一致；本文件后加载则以本文件为准） */
-    --radius-card: 24px;      /* rounded-3xl    */
-    --radius-lg: 16px;        /* rounded-2xl    */
-    --radius-md: 12px;        /* rounded-xl     */
-    --radius-sm: 8px;         /* rounded-lg     */
-    --radius-xs: 6px;         /* 项目里的小圆角 */
-    --radius-2xs: 5px;        /* 项目里的标签圆角 */
-    --radius-pill: 9999px;    /* rounded-full   */
+  --radius-card: 24px; /* rounded-3xl    */
+  --radius-lg: 16px; /* rounded-2xl    */
+  --radius-md: 12px; /* rounded-xl     */
+  --radius-sm: 8px; /* rounded-lg     */
+  --radius-xs: 6px; /* 项目里的小圆角 */
+  --radius-2xs: 5px; /* 项目里的标签圆角 */
+  --radius-pill: 9999px; /* rounded-full   */
 
-    --card-bg: rgba(255, 255, 255, 0.4);      /* bg-white/40      */
-    --card-border: rgba(255, 255, 255, 0.4);  /* border-white/40  */
-    --card-blur: 20px;                        /* 原 backdrop-blur-md 是 12px，实测调重到 20px */
-    --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
-                   0 8px 10px -6px rgba(0, 0, 0, 0.1);   /* shadow-xl */
+  --card-bg: rgba(255, 255, 255, 0.4); /* bg-white/40      */
+  --card-border: rgba(255, 255, 255, 0.4); /* border-white/40  */
+  --card-blur: 20px; /* 原 backdrop-blur-md 是 12px，实测调重到 20px */
+  --card-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); /* shadow-xl */
 
-    /* 玻璃层底色（只给 .card-glass 用）：比 --bg-white-06 更透，模糊才看得出来。
+  /* 玻璃层底色（只给 .card-glass 用）：比 --bg-white-06 更透，模糊才看得出来。
        深色模式的值见下面 [data-theme="dark"]，那里不能再像顶栏那样 85% 实底。 */
-    --glass-fill: rgba(255, 255, 255, 0.45);
+  --glass-fill: rgba(255, 255, 255, 0.45);
 
-    --indigo: #6366f1;        /* indigo-500 */
-    --indigo-400: #818cf8;    /* indigo-400 */
-    --purple: #a855f7;        /* purple-500 */
-    --green: #22c55e;         /* green-500  */
+  --indigo: #6366f1; /* indigo-500 */
+  --indigo-400: #818cf8; /* indigo-400 */
+  --purple: #a855f7; /* purple-500 */
+  --green: #22c55e; /* green-500  */
 
-    /* ===== 状态条（.status-bar）+ 徽章（.chip）专用令牌 =====
+  /* ===== 状态条（.status-bar）+ 徽章（.chip）专用令牌 =====
        抽自 index修改版.css 里原来写死的颜色，深色值见下面的 [data-theme="dark"] */
-    --clock-bg: #0f172a;                          /* slate-900  */
-    --status-fg: #475569;                         /* slate-600  */
-    --status-accent: #4f46e5;                     /* indigo-600 */
-    --chip-bg: rgba(255, 255, 255, 0.5);
-    --chip-border: rgba(255, 255, 255, 0.4);
-    --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.05);   /* shadow-inner */
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --dur: 0.7s;                                  /* duration-700 */
+  --clock-bg: #0f172a; /* slate-900  */
+  --status-fg: #475569; /* slate-600  */
+  --status-accent: #4f46e5; /* indigo-600 */
+  --chip-bg: rgba(255, 255, 255, 0.5);
+  --chip-border: rgba(255, 255, 255, 0.4);
+  --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.05); /* shadow-inner */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --dur: 0.7s; /* duration-700 */
 }
 /* ===== 深色模式 ===== */
 [data-theme="dark"] {
@@ -80,24 +88,24 @@ body,body *{
   --color2-font: #c084fc;
   --text-white: #ffffff;
   --text-black-08: rgba(255, 255, 255, 0.85);
-  
+
   /* 背景：白色半透明变深色半透明 */
   --bg-white-06: rgba(20, 20, 40, 0.85);
   --bg-white-05: rgba(15, 15, 35, 0.8);
   --bg-white-04: rgba(10, 10, 30, 0.7);
   --bg-dark-purple: #1a1838;
   --bg-progress: rgba(255, 255, 255, 0.12);
-  
+
   /* 边框：浅紫变深紫 */
   --border-purple: #5a4a7a;
-  
+
   /* 阴影：加深 */
   --shadow-light: 0 2px 12px rgba(0, 0, 0, 0.5);
   --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.6);
   --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.7);
   --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.8);
   --shadow-media: 0 4px 16px rgba(0, 0, 0, 0.5);
-  
+
   /* 渐变遮罩：更深的黑色 */
   --gradient-dark: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
 
@@ -123,40 +131,51 @@ body,body *{
    自动切换，视觉结果完全一致（原来是 rgba(30,41,59,.5) 等硬编码值）。
    index修改版.css 里 .status-bar / .chip 现在只引用变量，不再区分主题。 */
 
-body *{
-    box-sizing: border-box;
-    margin: 0%;
-    padding: 0%;
+body * {
+  box-sizing: border-box;
+  margin: 0%;
+  padding: 0%;
 }
-a{
-    text-decoration: none;
-    color: black;
+a {
+  text-decoration: none;
+  color: black;
 }
 input,
 button,
-textarea{
-    color: inherit;
-    font: inherit;
-    border: none;
+textarea {
+  color: inherit;
+  font: inherit;
+  border: none;
 }
 a:focus,
 input:focus,
 button:focus,
-textarea:focus{
-    outline: none;
+textarea:focus {
+  outline: none;
 }
-ol,ul,li{
-    list-style: none;
+ol,
+ul,
+li {
+  list-style: none;
 }
-h1,h2,h3,h4,h5,h6,p,ul,ol{
-    margin: 0;
-    padding: 0;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
 }
 @font-face {
-  font-family: 'iconfont';
-  src: url('iconfont.woff2?t=1783863272706') format('woff2'),
-       url('iconfont.woff?t=1783863272706') format('woff'),
-       url('iconfont.ttf?t=1783863272706') format('truetype');
+  font-family: "iconfont";
+  src:
+    url("iconfont.woff2?t=1783863272706") format("woff2"),
+    url("iconfont.woff?t=1783863272706") format("woff"),
+    url("iconfont.ttf?t=1783863272706") format("truetype");
 }
 .iconfont {
   font-family: "iconfont" !important;
@@ -166,4 +185,28 @@ h1,h2,h3,h4,h5,h6,p,ul,ol{
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 18px auto 34px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78); /* 和 --clock-bg 同色系 */
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+}
+.site-foot a {
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+}
+.site-foot a:hover {
+  color: var(--color2-bule);
+  text-decoration: underline;
 }
