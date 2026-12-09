@@ -50,6 +50,15 @@ css %}
           </svg>
           <b>4</b><span>个坐标</span>
         </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"
+            />
+            <path d="M15 3v4h4M9 13h7M9 17h5" />
+          </svg>
+          <b>{{ stats.articles }}</b><span>篇文章</span>
+        </li>
       </ul>
 
       <!-- 页内只有一个可跳转板块，所以只留「从这里出发」 -->
@@ -61,7 +70,7 @@ css %}
         <b>从这里出发</b>
         <small>4 个入口</small>
       </a>
-      <a class="post-jump" href="./create_post.html">
+      <a class="post-jump" href="/create_post">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
             d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"
@@ -69,7 +78,7 @@ css %}
           <path d="M14 3v5h5M9 13h6M9 17h4" />
         </svg>
         <b>文章列表</b>
-        <small>3 个入口</small>
+        <small>{{ stats.articles }} 个入口</small>
       </a>
     </div>
 
@@ -112,7 +121,7 @@ css %}
         <div class="atlas-pins">
           <a
             class="atlas-pin"
-            href="./notes/进度.html"
+            href="/static/notes/进度.html"
             title="进度 · 5 个阶段"
             style="--x: 20; --y: 26; --tone: var(--indigo); --i: 0"
           >
@@ -121,7 +130,7 @@ css %}
           </a>
           <a
             class="atlas-pin"
-            href="./notes/工作日志.html"
+            href="/static/notes/工作日志.html"
             title="工作日志 · 16 篇记录"
             style="--x: 46; --y: 14; --tone: var(--indigo-400); --i: 1"
           >
@@ -130,7 +139,7 @@ css %}
           </a>
           <a
             class="atlas-pin"
-            href="./notes/踩坑记录.html"
+            href="/static/notes/踩坑记录.html"
             title="踩坑记录 · 22 条"
             style="--x: 70; --y: 32; --tone: var(--pink); --i: 2"
           >
@@ -139,7 +148,7 @@ css %}
           </a>
           <a
             class="atlas-pin"
-            href="./notes/反思-业务逻辑分层.html"
+            href="/static/notes/反思-业务逻辑分层.html"
             title="反思 · 6 节"
             style="--x: 34; --y: 64; --tone: var(--purple); --i: 3"
           >
@@ -228,7 +237,7 @@ css %}
     <div class="post-grid">
       <a
         class="card note-card"
-        href="./notes/进度.html"
+        href="/static/notes/进度.html"
         style="--tone: var(--indigo)"
       >
         <span class="note-badge">
@@ -262,7 +271,7 @@ css %}
 
       <a
         class="card note-card"
-        href="./notes/工作日志.html"
+        href="/static/notes/工作日志.html"
         style="--tone: var(--indigo-400)"
       >
         <span class="note-badge">
@@ -295,7 +304,7 @@ css %}
 
       <a
         class="card note-card"
-        href="./notes/踩坑记录.html"
+        href="/static/notes/踩坑记录.html"
         style="--tone: var(--pink)"
       >
         <span class="note-badge">
@@ -331,7 +340,7 @@ css %}
 
       <a
         class="card note-card"
-        href="./notes/反思-业务逻辑分层.html"
+        href="/static/notes/反思-业务逻辑分层.html"
         style="--tone: var(--purple)"
       >
         <span class="note-badge">

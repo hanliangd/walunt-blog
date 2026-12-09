@@ -22,6 +22,7 @@ import asyncio
 from rag import rag_search
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
+from jinja2 import StrictUndefined
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "blog.db"
@@ -51,6 +52,9 @@ app.mount("/static", StaticFiles(directory=str(static_dir), html=True), name="st
 _bg_tasks: set = set()  # 关键：不留引用，任务可能被 GC 掉
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))  # 绝对路径
+templates.env.undefined = (
+    StrictUndefined  # 模板里访问不存在的变量 → 直接抛错，而不是静默渲染成空字符串
+)
 
 
 def _spawn(coro):
@@ -137,7 +141,7 @@ class UserLogin(BaseModel):
 
 @app.get("/", include_in_schema=False)
 def index_page(request: Request):
-    return templates.TemplateResponse(request, "index.html", get_homepage())
+    return templates.TemplateResponse(request, "index.html", homepage_context())
 
 
 @app.get("/login", include_in_schema=False)
@@ -147,7 +151,7 @@ def login_page(request: Request):
 
 @app.get("/post", include_in_schema=False)
 def post_page(request: Request):
-    return templates.TemplateResponse(request, "post.html", {})
+    return templates.TemplateResponse(request, "post.html", homepage_context())
 
 
 @app.get("/notes/{name}.md")
@@ -160,6 +164,8 @@ def get_note_md(name: str):
     return FileResponse(p, media_type="text/markdown; charset=utf-8")
 
 
+# 注意：目前没有任何前端消费者（首页/文章页已改服务端渲染，render.js 的 fetch 已删）。
+# 保留它是作为公开 JSON 接口 / 未来 Vue 后台用；页面走的是 homepage_context()。
 @app.get("/api/homepage", response_model=HomepageResponse)
 def get_homepage():
     with SessionLocal() as session:
@@ -204,6 +210,14 @@ def get_homepage():
             {"src": "/static/img/pixiv_works_147004205_p0.png", "alt": "博客展示图片9"},
         ],
     }
+
+
+def homepage_context() -> dict:
+    """给模板用的首页数据：先过 Pydantic 校验，缺字段立刻报错。
+    直接调 get_homepage() 时不会触发 response_model 校验（那只在走 /api/homepage
+    路由时生效），所以这里显式校验一次，避免模板静默少一块内容。
+    """
+    return HomepageResponse(**get_homepage()).model_dump()
 
 
 @app.get("/api/post", response_model=list[PostOut])
