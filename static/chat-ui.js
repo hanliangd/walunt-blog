@@ -250,8 +250,7 @@ sendBtn.addEventListener("click", async () => {
         if (e?.status === 401) {
           setTimeout(() => {
             location.href =
-              "/static/login.html?next=" +
-              encodeURIComponent("/static/chat.html");
+              "/login?next=" + encodeURIComponent("/static/chat.html");
           }, 2000);
         }
       },
@@ -280,8 +279,7 @@ async function init() {
   try {
     const res = await fetch("/api/me");
     if (res.status === 401) {
-      location.href =
-        "/static/login.html?next=" + encodeURIComponent("/static/chat.html");
+      location.href = "/login?next=" + encodeURIComponent("/static/chat.html");
     } else if (!res.ok) {
       document.getElementById("userInfo").textContent =
         `服务异常 (${res.status})`;
