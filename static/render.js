@@ -1,29 +1,11 @@
 // ===== 背景图交叉淡入（结构同 xhs卡片示例.html：B 层每 8s 切一次 .is-on） =====
-// 放在 lodash 那段之前：即使后面的 CDN 没加载成功，背景轮播也不会受影响
+// 导航的高亮与滚动隐藏已抽到 site-nav.js（全站共用），这里只管首页专属的部分
 const bgB = document.getElementById("bgB");
 if (bgB) {
   setInterval(function () {
     bgB.classList.toggle("is-on");
   }, 8000);
 }
-let lastScrollY = window.scrollY;
-const navbar = document.querySelector("header .head");
-function handleScroll() {
-  const currentScrollY = window.scrollY;
-  if (currentScrollY > lastScrollY) {
-    navbar.classList.add("hidden");
-  } else {
-    navbar.classList.remove("hidden");
-  }
-  lastScrollY = currentScrollY;
-}
-// lodash 是 CDN 引入的：万一没加载成功（断网 / 被拦），下面这行原本会直接抛错，
-// 把脚本后面的照片墙（进度点 + .is-active 切图）一起带走 —— 所以加个兜底
-const onScroll =
-  typeof _ !== "undefined" && typeof _.throttle === "function"
-    ? _.throttle(handleScroll, 200)
-    : handleScroll;
-window.addEventListener("scroll", onScroll);
 // ===== 深色模式切换（第 4 格那张原站「翻转圆盘卡」）=====
 // 圆盘两层渐变互推、emoji 换位全部由 CSS 负责：给 <html> 挂上 data-theme 之后，
 // index修改版.css 里那组覆盖规则会把 ☀️/🌙 和两层渐变一起换过来
@@ -155,10 +137,3 @@ function initPhotoWall() {
   });
 }
 initPhotoWall();
-document.querySelectorAll(".nav a").forEach((a) => {
-  if (a.getAttribute("href").startsWith("javascript")) return;
-  if (new URL(a.href, location.origin).pathname === location.pathname) {
-    a.classList.add("is-active");
-    a.setAttribute("aria-current", "page");
-  }
-});

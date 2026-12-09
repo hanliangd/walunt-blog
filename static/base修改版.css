@@ -210,3 +210,18 @@ ol {
   color: var(--color2-bule);
   text-decoration: underline;
 }
+/* =========================================================
+   通用玻璃层：想给别的元素也套上就加 class="card-glass"（首页已启用，见文件末尾）
+   ---------------------------------------------------------
+   用法：给元素加 class="card-glass"，例如
+     <div class="content1 card-glass"> / <div class="content2 card-glass">
+     <li><div class="card-glass">  （照片墙那几格）
+   三行就是原站卡片的玻璃层：1px 白边 + backdrop-blur-md + shadow-xl；
+   需要连底色和圆角一起换就直接用 card.css 里的 .card 类。
+   ========================================================= */
+.card-glass {
+  border: 1px solid var(--card-border);
+  -webkit-backdrop-filter: blur(var(--card-blur)); /* backdrop-blur-md */
+  backdrop-filter: blur(var(--card-blur));
+  box-shadow: var(--card-shadow); /* shadow-xl */
+}

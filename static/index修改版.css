@@ -51,70 +51,8 @@ header {
   justify-content: center;
   width: 100%;
 }
-header .head {
-  width: 100%;
-  position: fixed;
-  top: 0;
-  padding-left: max(12px, calc((100% - 1080px) / 2));
-  padding-right: max(12px, calc((100% - 1080px) / 2));
-  height: 65px;
-  display: flex;
-  justify-content: space-between;
-  background-color: var(--bg-white-06);
-  box-shadow: var(--shadow-light);
-  border: 0 solid white;
-  transition: transform 0.4s ease;
-}
-.head.hidden {
-  transform: translateY(-100%);
-}
-header .head a {
-  width: 250px;
-  height: 100%;
-  font-size: 20px;
-  font-weight: 900;
-  text-align: center;
-  line-height: 65px;
-  color: var(--color-ziti);
-  white-space: nowrap;
-}
-header .head a span {
-  color: var(--color-bule);
-}
-/* logo 文字左对齐：让 logo 最左边与 content1 卡片的左边缘落在同一条竖线上
-   （原来受 header .head a 的 text-align:center 影响，在 250px 宽里居中，文字被向右缩进约 30px） */
-header .head a.logo {
-  text-align: left;
-}
-header .nav {
-  width: auto;
-  flex: 1;
-  height: auto;
-  /* 整组靠右：最后一项「成就」的右边缘与右侧卡片 content2 的右边缘落在同一条竖线上
-     （原来 text-align:center 让整组居中，最后一项离卡片右边缘还差约 170px） */
-  text-align: right;
-  line-height: 65px;
-  min-width: 0;
-}
-header .nav a {
-  width: 28px;
-  height: 28px;
-  color: var(--color-ziti);
-  font-size: 14px;
-  font-weight: 700;
-  /* 每一项之间的等距间距（原 clamp(4px,1.4vw,23px) 偏挤）；≤768px 的 2px 仍由媒体查询覆盖 */
-  margin-left: clamp(14px, 1.7vw, 30px);
-  white-space: nowrap;
-}
-header .nav a.is-active {
-  color: var(--color-bule);
-}
-.logo:hover {
-  color: var(--color-bule);
-}
-.nav .nav1:hover {
-  color: var(--color-bule);
-}
+/* 站点导航的样式已抽到 /static/site-nav.css（全站共用，由 base.html 引入）。
+   2026-12-09 抽出前它们住在这里，只有首页引用了本文件，导致 /post 的导航无样式。 */
 /* ③ 四个 1080 → 最多 1080 */
 header nav,
 header .box,
@@ -803,7 +741,6 @@ header .picture li > div .picture-dot.is-on {
     overflow-x: hidden;
   }
   /* 2. 强制让所有 1080px 的容器宽度，变成 100% 自适应 */
-  header .head,
   header nav,
   header .box,
   header .subject,
@@ -813,28 +750,7 @@ header .picture li > div .picture-dot.is-on {
     padding-right: 15px;
     box-sizing: border-box;
   }
-  /* 顶栏拆成两行：logo 一行、导航一行。
-     原来两者挤在同一行，logo 占 50%、导航被压到 8px，手机上读不出来。 */
-  header .head {
-    position: static;
-    flex-direction: column;
-    align-items: stretch;
-    height: auto;
-    gap: 8px;
-    padding: 10px 15px 8px;
-  }
-  header .head a.logo {
-    width: 100%;
-    height: auto;
-    font-size: 18px;
-    line-height: 1.5;
-    text-align: left;
-  }
-  /* 顶栏在手机上不固定，render.js 的滚动隐藏位移要关掉，
-     否则静态布局里被 translateY(-100%) 推走会留下一块空白 */
-  header .head.hidden {
-    transform: none;
-  }
+  /* 顶栏与导航的窄屏样式在 /static/site-nav.css 里 */
   header .box {
     width: 100%;
     height: auto;
@@ -867,61 +783,7 @@ header .picture li > div .picture-dot.is-on {
     transform: translateY(-50%);
     font-size: 18px;
   }
-  /* 导航：独立一行，横向滑动。每项做成胶囊，字号回到可读的 13px，
-     点击区 ≥36px；overflow-x 只发生在这一行内，不会把整页撑宽。 */
-  header .nav {
-    width: 100%;
-    height: auto;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 8px;
-    padding-bottom: 4px;
-    line-height: 1;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color2-bule) transparent;
-  }
-  header .nav::-webkit-scrollbar {
-    height: 4px;
-  }
-  header .nav::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  header .nav::-webkit-scrollbar-thumb {
-    border-radius: var(--radius-pill);
-    background: var(--color2-bule);
-    opacity: 0.55;
-  }
-  header .nav a {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    height: auto;
-    min-height: 36px;
-    margin-left: 0;
-    padding: 9px 14px;
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-pill);
-    background: var(--bg-white-04);
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-    scroll-snap-align: start;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-  /* .is-active 用的是 --color-bule，基础值 L38% 在深色模式下读不出来，
-  所以只在 nav 这一层把令牌调亮，不动全局 */
-  [data-theme="dark"] header .nav {
-    --color-bule: lab(78% 20 -45);
-  }
+  /* 导航（横向胶囊）与其深色调亮令牌都在 /static/site-nav.css 里 */
   header .box .content1,
   header .box .content2 {
     width: 100%;
@@ -1257,22 +1119,6 @@ header .picture li > div .picture-dot.is-on {
   header .picture li div img {
     transition: opacity 1ms linear;
   }
-}
-
-/* =========================================================
-   通用玻璃层：想给别的元素也套上就加 class="card-glass"（首页已启用，见文件末尾）
-   ---------------------------------------------------------
-   用法：给元素加 class="card-glass"，例如
-     <div class="content1 card-glass"> / <div class="content2 card-glass">
-     <li><div class="card-glass">  （照片墙那几格）
-   三行就是原站卡片的玻璃层：1px 白边 + backdrop-blur-md + shadow-xl；
-   需要连底色和圆角一起换就直接用 card.css 里的 .card 类。
-   ========================================================= */
-.card-glass {
-  border: 1px solid var(--card-border);
-  -webkit-backdrop-filter: blur(var(--card-blur)); /* backdrop-blur-md */
-  backdrop-filter: blur(var(--card-blur));
-  box-shadow: var(--card-shadow); /* shadow-xl */
 }
 
 /* =========================================================
