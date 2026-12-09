@@ -9,10 +9,14 @@
    所以下面每一段都必须先判断元素是否存在，不能假设导航一定在。
    ========================================================= */
 
+// 详情页归文章站点管
+const SECTION_ALIAS = { "/post_detail": "/post" };
+const here = SECTION_ALIAS[location.pathname] ?? location.pathname;
+
 /* ① 当前页高亮：按 location.pathname 给对应链接加 .is-active */
 document.querySelectorAll(".nav a").forEach((a) => {
   if (a.getAttribute("href").startsWith("javascript")) return;
-  if (new URL(a.href, location.origin).pathname === location.pathname) {
+  if (new URL(a.href, location.origin).pathname === here) {
     a.classList.add("is-active");
     a.setAttribute("aria-current", "page");
   }

@@ -36,33 +36,37 @@
   width: 48px;
   height: 48px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, .62);
+  border: 1px solid rgba(255, 255, 255, 0.62);
   border-radius: 50%;
-  background: rgba(255, 255, 255, .42);
+  background: rgba(255, 255, 255, 0.42);
   color: var(--indigo);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, .16);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   cursor: pointer;
-  transition: transform .22s ease, background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+  transition:
+    transform 0.22s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 .note-theme-toggle:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, .58);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, .22);
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
 }
 .note-theme-toggle:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--indigo) 55%, white);
   outline-offset: 3px;
 }
 [data-theme="dark"] .note-theme-toggle {
-  border-color: rgba(255, 255, 255, .2);
-  background: rgba(30, 41, 59, .68);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(30, 41, 59, 0.68);
   color: #c4b5fd;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .36);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
 }
 [data-theme="dark"] .note-theme-toggle:hover {
-  background: rgba(51, 65, 85, .82);
+  background: rgba(51, 65, 85, 0.82);
 }
 .note-theme-toggle .theme-icon {
   position: absolute;
@@ -73,7 +77,9 @@
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform .26s ease, opacity .2s ease;
+  transition:
+    transform 0.26s ease,
+    opacity 0.2s ease;
 }
 .note-theme-toggle .theme-icon--moon {
   opacity: 1;
@@ -81,11 +87,11 @@
 }
 .note-theme-toggle .theme-icon--sun {
   opacity: 0;
-  transform: rotate(-75deg) scale(.65);
+  transform: rotate(-75deg) scale(0.65);
 }
 [data-theme="dark"] .note-theme-toggle .theme-icon--moon {
   opacity: 0;
-  transform: rotate(75deg) scale(.65);
+  transform: rotate(75deg) scale(0.65);
 }
 [data-theme="dark"] .note-theme-toggle .theme-icon--sun {
   opacity: 1;
@@ -170,7 +176,7 @@
   gap: 20px;
   width: min(100%, 1080px);
   margin: 0 auto;
-  padding: 22px 16px 48px;
+  padding: 87px 16px 48px;
 }
 
 /* ---------------------------------------------------------
