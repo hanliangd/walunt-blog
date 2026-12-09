@@ -145,6 +145,11 @@ def login_page(request: Request):
     return templates.TemplateResponse(request, "login.html", {})
 
 
+@app.get("/post", include_in_schema=False)
+def post_page(request: Request):
+    return templates.TemplateResponse(request, "post.html", {})
+
+
 @app.get("/notes/{name}.md")
 def get_note_md(name: str):
     if name not in NOTE_PUBLIC:

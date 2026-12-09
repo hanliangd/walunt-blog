@@ -16,7 +16,7 @@
     <!-- 每页额外的样式表（card.css / index修改版.css / chat.css …）各页自己填 -->
     {% block css %}{% endblock %}
   </head>
-  <body>
+  <body class="{% block bodyclass %}{% endblock %}">
     <!-- 共用导航栏 -->
     {% block nav %}
     <header>
