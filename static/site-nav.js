@@ -10,7 +10,7 @@
    ========================================================= */
 
 // 详情页归文章站点管
-const SECTION_ALIAS = { "/post_detail": "/post" };
+const SECTION_ALIAS = { "/post_detail": "/post", "/create_post": "/post" };
 const here = SECTION_ALIAS[location.pathname] ?? location.pathname;
 
 /* ① 当前页高亮：按 location.pathname 给对应链接加 .is-active */

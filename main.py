@@ -159,6 +159,11 @@ def post_detail_page(request: Request):
     return templates.TemplateResponse(request, "post_detail.html", {})
 
 
+@app.get("/create_post", include_in_schema=False)
+def create_post_page(request: Request):
+    return templates.TemplateResponse(request, "create_post.html", {})
+
+
 @app.get("/notes/{name}.md")
 def get_note_md(name: str):
     if name not in NOTE_PUBLIC:
