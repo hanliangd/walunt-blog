@@ -11,22 +11,40 @@
   --chat-glass-control: rgba(224, 229, 250, 0.46);
   --chat-glass-line: rgba(255, 255, 255, 0.32);
   --chat-header-bg: rgba(224, 215, 255, 0.48);
-  --chat-user-bg: linear-gradient(145deg, rgba(237, 234, 255, 0.96), rgba(208, 218, 250, 0.92));
+  --chat-user-bg: linear-gradient(
+    145deg,
+    rgba(237, 234, 255, 0.96),
+    rgba(208, 218, 250, 0.92)
+  );
   --chat-ai-text: #333;
   --chat-code-bg: rgba(221, 226, 248, 0.92);
   --chat-code-text: #3f4968;
   --chat-inline-code-bg: rgba(164, 173, 230, 0.24);
   --chat-inline-code-text: #59669f;
   --chat-backdrop:
-    radial-gradient(ellipse at 18% 18%, rgba(194, 177, 237, 0.92), transparent 42%),
-    radial-gradient(ellipse at 82% 24%, rgba(153, 166, 220, 0.82), transparent 44%),
-    radial-gradient(ellipse at 58% 88%, rgba(225, 189, 222, 0.82), transparent 48%),
+    radial-gradient(
+      ellipse at 18% 18%,
+      rgba(194, 177, 237, 0.92),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 82% 24%,
+      rgba(153, 166, 220, 0.82),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 58% 88%,
+      rgba(225, 189, 222, 0.82),
+      transparent 48%
+    ),
     linear-gradient(135deg, #7782a8, #aaa2c8 52%, #838bb8);
-  --chat-rim: linear-gradient(135deg,
+  --chat-rim: linear-gradient(
+    135deg,
     rgba(255, 255, 255, 0.76),
     rgba(255, 255, 255, 0.2) 34%,
     rgba(126, 145, 211, 0.38) 72%,
-    rgba(255, 255, 255, 0.48));
+    rgba(255, 255, 255, 0.48)
+  );
   --chat-radius-card: 18px;
   --chat-radius-control: 14px;
   --chat-radius-pill: 999px;
@@ -46,10 +64,29 @@ body {
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+body,
+body * {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: normal;
+}
+button,
+input,
+textarea {
+  font-size: 13px; /* 恢复浏览器默认按钮字号（base 的 font: inherit 变成了 16px） */
+}
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a0aec0;
+}
 
 /* 全屏渐变背景与主布局 */
 .bg-layer {
@@ -93,8 +130,13 @@ body {
   background: var(--chat-glass-sidebar);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: flex-basis 0.28s ease, width 0.28s ease, min-width 0.28s ease,
-    max-width 0.28s ease, padding 0.28s ease, opacity 0.18s ease;
+  transition:
+    flex-basis 0.28s ease,
+    width 0.28s ease,
+    min-width 0.28s ease,
+    max-width 0.28s ease,
+    padding 0.28s ease,
+    opacity 0.18s ease;
 }
 .app-container.sidebar-collapsed .sidebar {
   flex-basis: 0;
@@ -122,12 +164,19 @@ body {
   border-radius: var(--chat-radius-pill);
   background: var(--chat-glass-control);
   color: var(--chat-ink);
-  box-shadow: var(--chat-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.46);
-  transition: background var(--chat-transition), box-shadow var(--chat-transition), transform var(--chat-transition);
+  box-shadow:
+    var(--chat-shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46);
+  transition:
+    background var(--chat-transition),
+    box-shadow var(--chat-transition),
+    transform var(--chat-transition);
 }
 .sidebar-toolbar .new-chat-btn:hover {
   background: rgba(239, 241, 255, 0.62);
-  box-shadow: 0 6px 16px rgba(62, 70, 126, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 6px 16px rgba(62, 70, 126, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
   transform: translateY(-1px);
 }
 .sidebar-icon-btn {
@@ -141,13 +190,20 @@ body {
   border-radius: 50%;
   background: rgba(224, 229, 250, 0.34);
   color: var(--chat-ink);
-  box-shadow: var(--chat-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  box-shadow:
+    var(--chat-shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
   cursor: pointer;
-  transition: background var(--chat-transition), box-shadow var(--chat-transition), transform var(--chat-transition);
+  transition:
+    background var(--chat-transition),
+    box-shadow var(--chat-transition),
+    transform var(--chat-transition);
 }
 .sidebar-icon-btn:hover {
   background: rgba(239, 241, 255, 0.56);
-  box-shadow: 0 6px 16px rgba(62, 70, 126, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.64);
+  box-shadow:
+    0 6px 16px rgba(62, 70, 126, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.64);
   transform: translateY(-1px);
 }
 .sidebar-icon-btn svg {
@@ -159,8 +215,12 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#expandSidebarBtn { display: none; }
-.app-container.sidebar-collapsed #expandSidebarBtn { display: grid; }
+#expandSidebarBtn {
+  display: none;
+}
+.app-container.sidebar-collapsed #expandSidebarBtn {
+  display: grid;
+}
 .conversation-list {
   display: flex;
   flex: 1;
@@ -187,7 +247,9 @@ body {
   border-color: rgba(255, 255, 255, 0.34);
   background: rgba(255, 255, 255, 0.16);
   color: #4d5677;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 9px rgba(62, 70, 126, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 3px 9px rgba(62, 70, 126, 0.06);
   transform: translateY(-1px);
 }
 .conversation-item.active {
@@ -195,9 +257,13 @@ body {
   background: rgba(185, 194, 242, 0.3);
   color: #4c5785;
   font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 4px 12px rgba(74, 87, 155, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    0 4px 12px rgba(74, 87, 155, 0.12);
 }
-.conversation-item.active:hover { background: rgba(192, 201, 246, 0.38); }
+.conversation-item.active:hover {
+  background: rgba(192, 201, 246, 0.38);
+}
 
 /* 顶栏、标题和用户名标签 */
 .chat-header {
@@ -213,14 +279,57 @@ body {
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
-.chat-header #currentConversationTitle { margin-right: auto; }
+.chat-head-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0; /* 长标题能收缩 */
+  margin-right: auto; /* 原来在标题上的 auto 移到这里 */
+}
+.chat-header #currentConversationTitle {
+  margin-right: 0;
+}
 .chat-title,
 #userInfo {
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--chat-radius-pill);
-  box-shadow: var(--chat-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  box-shadow:
+    var(--chat-shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+}
+.chat-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  font-size: 13px; /* 比标题 16px 小一档 */
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--chat-radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    var(--chat-shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+.chat-logo span {
+  color: #c4b5fd; /* 「の」用 chat 的紫色调 */
+  font-weight: 900;
+}
+.chat-logo:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
 }
 .theme-toggle {
   position: relative;
@@ -235,15 +344,22 @@ body {
   border-radius: 50%;
   background: var(--chat-glass-control);
   color: var(--chat-ink);
-  box-shadow: var(--chat-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.46);
+  box-shadow:
+    var(--chat-shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   cursor: pointer;
-  transition: background var(--chat-transition), box-shadow var(--chat-transition), transform var(--chat-transition);
+  transition:
+    background var(--chat-transition),
+    box-shadow var(--chat-transition),
+    transform var(--chat-transition);
 }
 .theme-toggle:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(62, 70, 126, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 6px 16px rgba(62, 70, 126, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
 }
 .theme-toggle .theme-icon {
   position: absolute;
@@ -255,11 +371,22 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.78;
-  transition: opacity 0.2s ease, transform 0.24s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s ease;
 }
-.theme-toggle .theme-icon--sun { opacity: 0; transform: rotate(-45deg) scale(0.72); }
-[data-theme="dark"] .theme-toggle .theme-icon--moon { opacity: 0; transform: rotate(45deg) scale(0.72); }
-[data-theme="dark"] .theme-toggle .theme-icon--sun { opacity: 0.84; transform: rotate(0) scale(1); }
+.theme-toggle .theme-icon--sun {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.72);
+}
+[data-theme="dark"] .theme-toggle .theme-icon--moon {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.72);
+}
+[data-theme="dark"] .theme-toggle .theme-icon--sun {
+  opacity: 0.84;
+  transform: rotate(0) scale(1);
+}
 .chat-title {
   max-width: min(70%, 720px);
   padding: 7px 14px;
@@ -302,7 +429,10 @@ body {
   background: var(--chat-user-bg);
   color: #514765;
   white-space: pre-wrap;
-  box-shadow: 0 10px 24px rgba(53, 59, 105, 0.22), 0 3px 7px rgba(53, 59, 105, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 10px 24px rgba(53, 59, 105, 0.22),
+    0 3px 7px rgba(53, 59, 105, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
 }
 #out > div.ai {
   align-self: flex-start;
@@ -311,25 +441,55 @@ body {
   color: var(--chat-ai-text);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 1px 0 0 rgba(255, 255, 255, 0.16), var(--chat-shadow-raised);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    var(--chat-shadow-raised);
 }
 
 /* AI Markdown 排版：标题缩小并统一为偏蓝淡紫 */
-#out .ai .note-body { white-space: normal; line-height: 1.7; }
-#out .ai .note-body p { margin: 6px 0; }
-#out .ai .note-body h1,
-#out .ai .note-body h2 { margin: 14px 0 6px; border-bottom: 0; font-size: 1.1em; }
-#out .ai .note-body h3 { margin: 10px 0 4px; font-size: 1.02em; }
 #out .ai .note-body ul,
-#out .ai .note-body ol { margin: 6px 0; padding-left: 1.4em; }
+#out .ai .note-body ul li {
+  list-style: disc;
+}
+#out .ai .note-body ol,
+#out .ai .note-body ol li {
+  list-style: decimal;
+}
+#out .ai .note-body {
+  white-space: normal;
+  line-height: 1.7;
+}
+#out .ai .note-body p {
+  margin: 6px 0;
+}
+#out .ai .note-body h1,
+#out .ai .note-body h2 {
+  margin: 14px 0 6px;
+  border-bottom: 0;
+  font-size: 1.1em;
+}
+#out .ai .note-body h3 {
+  margin: 10px 0 4px;
+  font-size: 1.02em;
+}
+#out .ai .note-body ul,
+#out .ai .note-body ol {
+  margin: 6px 0;
+  padding-left: 1.4em;
+}
 #out .ai .note-body strong,
 #out .ai .note-body b,
 #out .ai .note-body h1,
 #out .ai .note-body h2,
 #out .ai .note-body h3,
 #out .ai .note-body h4,
-#out .ai .note-body th { color: #656da9; }
-#out .ai .note-body li::marker { color: #888fc9; }
+#out .ai .note-body th {
+  color: #656da9;
+}
+#out .ai .note-body li::marker {
+  color: #888fc9;
+}
 
 /* 行内代码与代码块：浅蓝紫底，保留清晰对比 */
 #out .ai .note-body code {
@@ -340,11 +500,19 @@ body {
   border: 1px solid rgba(154, 164, 220, 0.46);
   background: var(--chat-code-bg);
   color: var(--chat-code-text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 20px rgba(63, 74, 125, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 8px 20px rgba(63, 74, 125, 0.1);
 }
-#out .ai .note-body pre code { background: transparent; color: inherit; }
+#out .ai .note-body pre code {
+  background: transparent;
+  color: inherit;
+}
 /* 长串英文/URL 允许在任意字符处断行，避免把气泡撑破 */
-#out .ai .note-body { min-width: 0; overflow-wrap: anywhere; }
+#out .ai .note-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 /* 引用来源标签 */
 .citations-area {
@@ -364,7 +532,10 @@ body {
   text-decoration: none;
   transition: all var(--chat-transition);
 }
-.citation-badge:hover { background: #e0e7ff; transform: translateY(-1px); }
+.citation-badge:hover {
+  background: #e0e7ff;
+  transform: translateY(-1px);
+}
 
 /* 底部渐变承接滚动区；输入框和按钮共用一层玻璃外壳 */
 .input-area {
@@ -376,7 +547,11 @@ body {
   margin: 0;
   padding: 24px 24px 14px;
   border: 0;
-  background: linear-gradient(to bottom, rgba(194, 181, 232, 0), rgba(194, 181, 232, 0.72) 35%);
+  background: linear-gradient(
+    to bottom,
+    rgba(194, 181, 232, 0),
+    rgba(194, 181, 232, 0.72) 35%
+  );
 }
 .composer-shell {
   position: relative;
@@ -390,15 +565,23 @@ body {
   border: 1px solid rgba(194, 202, 238, 0.2);
   border-radius: 22px;
   background: rgba(215, 222, 250, 0.46);
-  box-shadow: 0 9px 24px rgba(56, 67, 122, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+  box-shadow:
+    0 9px 24px rgba(56, 67, 122, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
-  transition: border-color var(--chat-transition), box-shadow var(--chat-transition), background var(--chat-transition);
+  transition:
+    border-color var(--chat-transition),
+    box-shadow var(--chat-transition),
+    background var(--chat-transition);
 }
 .composer-shell:focus-within {
   border-color: rgba(125, 143, 211, 0.76);
   background: rgba(222, 228, 252, 0.58);
-  box-shadow: 0 10px 28px rgba(56, 67, 122, 0.18), 0 0 0 3px rgba(135, 153, 220, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 10px 28px rgba(56, 67, 122, 0.18),
+    0 0 0 3px rgba(135, 153, 220, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.68);
 }
 #msg {
   flex: 1;
@@ -413,8 +596,13 @@ body {
   box-shadow: none;
   transition: background var(--chat-transition);
 }
-#msg::placeholder { color: #7b819d; }
-#msg:focus { background: rgba(250, 250, 255, 0.14); box-shadow: none; }
+#msg::placeholder {
+  color: #7b819d;
+}
+#msg:focus {
+  background: rgba(250, 250, 255, 0.14);
+  box-shadow: none;
+}
 #sent {
   min-width: 88px;
   height: 50px;
@@ -425,18 +613,27 @@ body {
   color: #fff;
   font-size: 15px;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(75, 88, 157, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 4px 12px rgba(75, 88, 157, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   cursor: pointer;
-  transition: background var(--chat-transition), transform var(--chat-transition), box-shadow var(--chat-transition);
+  transition:
+    background var(--chat-transition),
+    transform var(--chat-transition),
+    box-shadow var(--chat-transition);
 }
 #sent:hover {
   background: rgba(126, 144, 207, 0.82);
   transform: translateY(-1px);
-  box-shadow: 0 6px 15px rgba(75, 88, 157, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 6px 15px rgba(75, 88, 157, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
 }
-#sent:active { transform: translateY(0) scale(0.98); }
+#sent:active {
+  transform: translateY(0) scale(0.98);
+}
 
 /* 共用极细反光边：上左偏亮，下右带蓝紫，不做整圈纯白描边 */
 #out > div.ai,
@@ -465,7 +662,9 @@ body {
   padding: 1px;
   border-radius: inherit;
   background: var(--chat-rim);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
@@ -473,7 +672,10 @@ body {
 
 /* AI 气泡单独的内侧柔光 */
 #out > div.ai {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 1px 0 0 rgba(255, 255, 255, 0.16), var(--chat-shadow-raised);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    var(--chat-shadow-raised);
 }
 
 /* 闪烁光标 */
@@ -486,7 +688,11 @@ body {
   vertical-align: text-bottom;
   animation: blink 1s step-end infinite;
 }
-@keyframes blink { 50% { opacity: 0; } }
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
 
 /* 深色主题令牌：对应同一套聊天组件，不反转代码内容或聊天逻辑 */
 [data-theme="dark"] {
@@ -500,22 +706,40 @@ body {
   --chat-glass-control: rgba(56, 52, 92, 0.55);
   --chat-glass-line: rgba(255, 255, 255, 0.14);
   --chat-header-bg: rgba(38, 34, 64, 0.74);
-  --chat-user-bg: linear-gradient(145deg, rgba(86, 91, 151, 0.72), rgba(62, 69, 126, 0.82));
+  --chat-user-bg: linear-gradient(
+    145deg,
+    rgba(86, 91, 151, 0.72),
+    rgba(62, 69, 126, 0.82)
+  );
   --chat-ai-text: #e6e8f5;
   --chat-code-bg: rgba(20, 22, 42, 0.82);
   --chat-code-text: #d6dcf5;
   --chat-inline-code-bg: rgba(143, 155, 255, 0.18);
   --chat-inline-code-text: #c3cbff;
   --chat-backdrop:
-    radial-gradient(ellipse at 18% 18%, rgba(92, 77, 145, 0.58), transparent 42%),
-    radial-gradient(ellipse at 82% 24%, rgba(59, 77, 145, 0.48), transparent 44%),
-    radial-gradient(ellipse at 58% 88%, rgba(128, 75, 137, 0.42), transparent 48%),
+    radial-gradient(
+      ellipse at 18% 18%,
+      rgba(92, 77, 145, 0.58),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 82% 24%,
+      rgba(59, 77, 145, 0.48),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 58% 88%,
+      rgba(128, 75, 137, 0.42),
+      transparent 48%
+    ),
     linear-gradient(135deg, #171a2f, #24223e 52%, #171a31);
-  --chat-rim: linear-gradient(135deg,
+  --chat-rim: linear-gradient(
+    135deg,
     rgba(255, 255, 255, 0.22),
     rgba(255, 255, 255, 0.04) 34%,
     rgba(120, 133, 204, 0.18) 72%,
-    rgba(255, 255, 255, 0.08));
+    rgba(255, 255, 255, 0.08)
+  );
   --chat-shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.35);
   --chat-shadow-raised: 0 8px 20px rgba(0, 0, 0, 0.45);
 }
@@ -536,7 +760,9 @@ body {
   border-color: rgba(143, 155, 255, 0.28);
   background: rgba(120, 133, 204, 0.2);
   color: #d7dcff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.24);
 }
 [data-theme="dark"] .chat-title,
 [data-theme="dark"] #userInfo {
@@ -546,7 +772,9 @@ body {
 [data-theme="dark"] #out > div.user {
   color: #f0f1ff;
   border-color: rgba(191, 199, 255, 0.2);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 [data-theme="dark"] #out > div.ai {
   border-color: rgba(255, 255, 255, 0.12);
@@ -560,19 +788,29 @@ body {
 [data-theme="dark"] #out .ai .note-body th {
   color: #bdc6ff;
 }
-[data-theme="dark"] #out .ai .note-body li::marker { color: #9ba8f0; }
+[data-theme="dark"] #out .ai .note-body li::marker {
+  color: #9ba8f0;
+}
 [data-theme="dark"] #out .ai .note-body pre {
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 20px rgba(0, 0, 0, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.22);
 }
 [data-theme="dark"] .citation-badge {
   border-color: rgba(143, 155, 255, 0.24);
   background: rgba(98, 105, 170, 0.28);
   color: #c3cbff;
 }
-[data-theme="dark"] .citation-badge:hover { background: rgba(113, 123, 199, 0.38); }
+[data-theme="dark"] .citation-badge:hover {
+  background: rgba(113, 123, 199, 0.38);
+}
 [data-theme="dark"] .input-area {
-  background: linear-gradient(to bottom, rgba(24, 22, 45, 0), rgba(24, 22, 45, 0.88) 35%);
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 22, 45, 0),
+    rgba(24, 22, 45, 0.88) 35%
+  );
 }
 [data-theme="dark"] .composer-shell {
   border-color: rgba(255, 255, 255, 0.12);
@@ -581,21 +819,36 @@ body {
 [data-theme="dark"] .composer-shell:focus-within {
   border-color: rgba(143, 155, 255, 0.42);
   background: rgba(50, 48, 86, 0.76);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(143, 155, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.3),
+    0 0 0 3px rgba(143, 155, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-[data-theme="dark"] #msg { color: #e6e8f5; }
-[data-theme="dark"] #msg::placeholder { color: #a8adc8; }
+[data-theme="dark"] #msg {
+  color: #e6e8f5;
+}
+[data-theme="dark"] #msg::placeholder {
+  color: #a8adc8;
+}
 [data-theme="dark"] #sent {
   border-color: rgba(255, 255, 255, 0.14);
   background: rgba(112, 124, 194, 0.56);
   color: #f2f3ff;
 }
-[data-theme="dark"] #sent:hover { background: rgba(131, 143, 214, 0.7); }
-[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(190, 195, 230, 0.3); }
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(205, 210, 242, 0.46); }
+[data-theme="dark"] #sent:hover {
+  background: rgba(131, 143, 214, 0.7);
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(190, 195, 230, 0.3);
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(205, 210, 242, 0.46);
+}
 
 /* 抽屉遮罩：仅窄屏启用，桌面端始终不参与布局 */
-.sidebar-scrim { display: none; }
+.sidebar-scrim {
+  display: none;
+}
 
 /* =========================================================
    表格横向滚动（≤1080px）
@@ -620,9 +873,13 @@ body {
     scrollbar-color: var(--chat-accent) transparent;
   }
   #out .ai .note-body pre::-webkit-scrollbar,
-  #out .ai .note-body table::-webkit-scrollbar { height: 6px; }
+  #out .ai .note-body table::-webkit-scrollbar {
+    height: 6px;
+  }
   #out .ai .note-body pre::-webkit-scrollbar-track,
-  #out .ai .note-body table::-webkit-scrollbar-track { background: transparent; }
+  #out .ai .note-body table::-webkit-scrollbar-track {
+    background: transparent;
+  }
   #out .ai .note-body pre::-webkit-scrollbar-thumb,
   #out .ai .note-body table::-webkit-scrollbar-thumb {
     border-radius: var(--chat-radius-pill);
@@ -642,7 +899,9 @@ body {
    ========================================================= */
 @media (max-width: 768px) {
   /* dvh：移动浏览器地址栏伸缩时，100vh 会把输入区顶出可视区 */
-  body { height: 100dvh; }
+  body {
+    height: 100dvh;
+  }
 
   .sidebar {
     position: fixed;
@@ -688,7 +947,9 @@ body {
     opacity: 1;
     pointer-events: auto;
   }
-  [data-theme="dark"] .sidebar-scrim { background: rgba(8, 7, 20, 0.6); }
+  [data-theme="dark"] .sidebar-scrim {
+    background: rgba(8, 7, 20, 0.6);
+  }
 
   /* 顶栏：四个元素在 390px 下要能同时放下，标题吃掉剩余空间并截断 */
   .chat-header {
@@ -769,7 +1030,9 @@ body {
     scrollbar-width: thin;
     scrollbar-color: var(--chat-accent) transparent;
   }
-  .conversation-list::-webkit-scrollbar { width: 5px; }
+  .conversation-list::-webkit-scrollbar {
+    width: 5px;
+  }
   .conversation-list::-webkit-scrollbar-thumb {
     border-radius: 3px;
     background: var(--chat-accent);
@@ -779,8 +1042,12 @@ body {
 
 /* 更窄的屏幕：用户名胶囊让位给标题，避免顶栏挤成两行 */
 @media (max-width: 400px) {
-  #userInfo { display: none; }
-  .chat-title { font-size: 12px; }
+  #userInfo {
+    display: none;
+  }
+  .chat-title {
+    font-size: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -792,5 +1059,7 @@ body {
   #sent {
     transition: none;
   }
-  .cursor { animation: none; }
+  .cursor {
+    animation: none;
+  }
 }

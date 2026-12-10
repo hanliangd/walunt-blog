@@ -27,12 +27,22 @@
     syncButtons(theme);
   };
 
-  // Apply the saved theme before stylesheets paint, avoiding a light-to-dark flash.
+  // 在样式表绘制前就把主题挂上去，避免"先浅色后深色"的闪烁。
+  // 这一段必须留在同步路径上：它只读 localStorage + 写一个属性，不依赖 DOM。
   root.setAttribute('data-theme', savedTheme);
 
-  // 如果页面自己没有放带 data-theme-toggle 的按钮，就自动挂一个悬浮按钮。
-  // 这样任何页面只要引入 theme-toggle.js 就能用，不需要改动各自的 HTML 结构。
-  if (!document.querySelector('[data-theme-toggle]')) {
+  // 兜底按钮：页面自己没有放 [data-theme-toggle] 时，自动挂一个悬浮的圆环按钮，
+  // 这样任何页面只要引入 theme-toggle.js 就能切主题，不必改各自的 HTML。
+  //
+  // ⚠️ 判断必须推迟到 DOM 就绪之后再做。
+  // 本文件由 base.html 放在 <head> 里同步执行，那时 <body> 还没解析，
+  // 页面自带的按钮（例如 /chat 顶栏的那个）此时还不存在；
+  // 若在这里直接查，会把"有自带按钮"的页面误判成"没有"，多注入一个悬浮按钮。
+  // 也不能改成"多出来的就 display:none 掉" —— 那是治症状，换个页面又会犯。
+  function ensureFallbackButton() {
+    if (document.querySelector('[data-theme-toggle]')) return; // 页面自带了，不重复添加
+    if (!document.body) return;
+
     const style = document.createElement('style');
     style.textContent = [
       '.theme-fab{position:fixed;top:84px;right:24px;z-index:9999;width:40px;height:40px;',
@@ -63,21 +73,28 @@
       '<circle cx="12" cy="12" r="3.7"/>' +
       '<path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56m11.02 11.02 1.56 1.56' +
       'M2 12h2.2m15.6 0H22M4.93 19.07l-1.56 1.56M17.51 6.49l1.56-1.56"/></svg>';
-    if (document.body) {
-      document.body.appendChild(fab);
-    } else {
-      document.addEventListener('DOMContentLoaded', () => document.body.appendChild(fab), { once: true });
-    }
+    document.body.appendChild(fab);
   }
 
+  // 点击是委托在 document 上的，所以后注入的按钮、页面自带的按钮都走同一套逻辑。
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
     if (!target) return;
     applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
   });
+
+  // DOM 就绪后再做两件依赖 DOM 的事：可能补一个兜底按钮、同步按钮的 aria 文案。
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => syncButtons(savedTheme), { once: true });
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        ensureFallbackButton();
+        syncButtons(savedTheme);
+      },
+      { once: true },
+    );
   } else {
+    ensureFallbackButton();
     syncButtons(savedTheme);
   }
 })();

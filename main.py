@@ -164,6 +164,11 @@ def create_post_page(request: Request):
     return templates.TemplateResponse(request, "create_post.html", {})
 
 
+@app.get("/chat", include_in_schema=False)
+def chat_page(request: Request):
+    return templates.TemplateResponse(request, "chat.html", {})
+
+
 @app.get("/notes/{name}.md")
 def get_note_md(name: str):
     if name not in NOTE_PUBLIC:
