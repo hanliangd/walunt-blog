@@ -1,13 +1,13 @@
-import httpx, re, sqlite3, glob, os, chromadb
+import httpx, re, sqlite3, os, chromadb
 from chromadb import Documents, EmbeddingFunction, Embeddings
 from dotenv import load_dotenv
 from pathlib import Path
+from notes_meta import NOTES_DIR, NOTE_PUBLIC
 
 load_dotenv()
 
 BASE = Path(__file__).resolve().parent
 DB = BASE / "blog.db"
-NOTES = BASE / "static" / "notes"
 CHROMA = BASE / ".chroma"
 
 
@@ -77,24 +77,26 @@ if __name__ == "__main__":
                 {
                     "source": f"post:{title}",
                     "heading": h,
-                    "url": f"/static/post_detail.html?id={pid}",
+                    "url": f"/post_detail?id={pid}",
                 }
             )
             ids.append(f"post-{pid}-{j}")
     con.close()
 
-    # 读笔记
-    for path in glob.glob(os.path.join(NOTES, "*.md")):
-        # 在文件绝对地址中取出文件名
-        name = os.path.basename(path)
-        # 1. 把 .md 替换成 .html
-        html_name = name.replace(".md", ".html")
-        # 2. 拼出前端能访问的 URL（/static/notes/踩坑记录.html）
-        note_url = f"/static/notes/{html_name}"
-        text = open(path, encoding="utf-8").read()
+    # 读笔记：只索引白名单内的（NOTES_DIR 里有 20+ 篇，含部署手册等私有内容，
+    # 全量索引会让助手把不该公开的东西检索出来）
+    for name in sorted(NOTE_PUBLIC):
+        path = NOTES_DIR / f"{name}.md"
+        if not path.is_file():
+            print("跳过（文件不存在）:", name)
+            continue
+        text = path.read_text(encoding="utf-8")
         for j, (h, chunk) in enumerate(split_md(text)):
             docs.append(chunk)
-            metas.append({"source": f"notes/{name}", "heading": h, "url": note_url})
+            # url 指向新的页面路由 /notes/<name>（旧的 /static/notes/*.html 已删除）
+            metas.append(
+                {"source": f"notes/{name}.md", "heading": h, "url": f"/notes/{name}"}
+            )
             ids.append(f"note-{name}-{j}")
 
     print("待写入块数:", len(docs))

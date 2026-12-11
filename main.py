@@ -23,11 +23,10 @@ from rag import rag_search
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
+from notes_meta import NOTES_DIR, NOTE_PUBLIC
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "blog.db"
-NOTES_DIR = Path(__file__).resolve().parent / "学习笔记"
-NOTE_PUBLIC = {"踩坑记录", "工作日志", "进度", "反思-业务逻辑分层"}
 static_dir = Path(__file__).resolve().parent / "static"
 BASE_PROMPT = """你是一个专属博客助手，服务对象是这位博客的作者和他的读者。
 
