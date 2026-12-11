@@ -179,6 +179,17 @@ def get_note_md(name: str):
     return FileResponse(p, media_type="text/markdown; charset=utf-8")
 
 
+@app.get("/notes/{name}", include_in_schema=False)
+def note_page(request: Request, name: str):
+    # 兜底：正常情况 /notes/{name}.md 会先被上面那条匹配掉；
+    # 这里再挡一次，避免以后有人调换两条路由的顺序
+    if name.endswith(".md"):
+        raise HTTPException(404, "笔记不存在")
+    if name not in NOTE_PUBLIC:
+        raise HTTPException(404, "笔记不存在")
+    return templates.TemplateResponse(request, "note.html", {"name": name})
+
+
 # 注意：目前没有任何前端消费者（首页/文章页已改服务端渲染，render.js 的 fetch 已删）。
 # 保留它是作为公开 JSON 接口 / 未来 Vue 后台用；页面走的是 homepage_context()。
 @app.get("/api/homepage", response_model=HomepageResponse)
