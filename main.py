@@ -47,6 +47,18 @@ app = FastAPI(
     redoc_url="/redoc" if ENABLE_DOCS else None,
     openapi_url="/openapi.json" if ENABLE_DOCS else None,
 )
+
+
+@app.get("/static/notes/{name}.html", include_in_schema=False)
+def legacy_note(name: str):
+    return RedirectResponse(f"/notes/{name}", status_code=301)
+
+
+@app.get("/static/post_detail.html", include_in_schema=False)
+def legacy_post_detail(id: int = 0):
+    return RedirectResponse(f"/post_detail?id={id}", status_code=301)
+
+
 app.mount("/static", StaticFiles(directory=str(static_dir), html=True), name="static")
 _bg_tasks: set = set()  # 关键：不留引用，任务可能被 GC 掉
 
