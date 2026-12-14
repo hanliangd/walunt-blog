@@ -22,3 +22,6 @@ blog.db.bak
 学习笔记/部署手册*.md
 # 改笔记前的备份（xxx.md.bak-20261115）只留本地，不进仓库
 *.bak-*
+
+# B3 Alembic 生成基线时用的临时库
+tmp_*.db

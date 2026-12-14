@@ -70,24 +70,26 @@ class SessionToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime)
 
 
+# messages 表：把 CheckConstraint 从 mapped_column 挪到表级
 class Message(Base):
     __tablename__ = "messages"
     id: Mapped[int] = mapped_column(primary_key=True)
     conversation_id: Mapped[int] = mapped_column(
-        ForeignKey("conversations.id", ondelete="CASCADE")
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
     )
-    role: Mapped[str] = mapped_column(
-        CheckConstraint("role IN ('user', 'assistant')", name="ck_role_valid")
-    )
+    role: Mapped[str]
     content: Mapped[str]
     citations: Mapped[str | None] = mapped_column(default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    __table_args__ = (
+        CheckConstraint("role IN ('user', 'assistant')", name="ck_role_valid"),
+    )
 
 
 class Conversation(Base):
     __tablename__ = "conversations"
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     title: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
@@ -102,10 +104,6 @@ def _enable_sqlite_fk(dbapi_connection, connection_record):
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
-
-
-def init_db():
-    Base.metadata.create_all(engine)
 
 
 SessionLocal = sessionmaker(bind=engine)
