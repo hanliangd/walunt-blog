@@ -335,7 +335,7 @@ walunt 171466 /opt/walunt/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 
 
 ## 4. 验收判据与检查
 
-### 4.1 本次已确认（2026-12-15 晚）
+### 4.1 本次已确认（2026-12-15 晚 + 12-16 补测）
 
 - [x] `systemctl status walunt`：`active (running)`，`Loaded ... enabled`，Main PID 171466
 - [x] nginx 安装日志创建了 `multi-user.target.wants/nginx.service`（开机自启）
@@ -347,10 +347,10 @@ walunt 171466 /opt/walunt/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 
 - [x] 响应头：`Server: nginx`，无版本号
 - [x] `nginx -t`：`syntax is ok` / `test is successful`
 - [x] 浏览器：站点和文章能打开；`/chat` 流式正常（韩梁 20:20 确认；当时页面来自旧版 `walunt.com/static/chat.html`）
+- [x] 写库：2026-12-16 韩梁在浏览器发布文章正常（降权后仍能写 `blog.db`）
 
 ### 4.2 已写进清单但本次没有单独确认的
 
-- [ ] 在浏览器新建/编辑一篇测试文章并刷新，确认**降权后能写库**（没看到写 In 操作记录；建议补测）
 - [ ] `systemctl restart walunt` 后站点自动恢复（重启演练）
 - [ ] 服务器重启后 nginx 和 walunt 都自启（`systemctl is-enabled walunt nginx` 应都是 enabled）
 - [ ] 未登录 `/api/me` 仍 401、`/docs` 仍 404（A0 止血没被反代绕过；部署新版本后重查）
@@ -440,7 +440,7 @@ systemctl restart walunt
 
 ## 7. 后续待办
 
-1. **补测写库 / 重启演练**（§4.2 的未勾选项）。
+1. **重启演练**（§4.2 的未勾选项）；写库已于 2026-12-16 确认。
 2. **把本地积累版本部署到服务器**（单独做，不和 B6a 混在一起）：
    - 本地 HEAD `960720d`：B1 测试、B2/B2.5 模板、RAG 索引修复、B3 Alembic
    - 旧静态页（`static/index.html`、旧的 `static/notes/*.html`）不会因为 scp 覆盖自动消失，部署后要在服务器上清理
