@@ -225,3 +225,14 @@ ol {
   backdrop-filter: blur(var(--card-blur));
   box-shadow: var(--card-shadow); /* shadow-xl */
 }
+.site-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.site-foot a img {
+  width: 14px;
+  height: auto; /* 36×40 等比缩到 14×15.6，不变形 */
+  display: block; /* 去掉行内基线带来的下偏移 */
+  flex: 0 0 auto;
+}
