@@ -249,8 +249,7 @@ sendBtn.addEventListener("click", async () => {
         textSpan.textContent += `\n[错误] ${e?.message ?? e}`;
         if (e?.status === 401) {
           setTimeout(() => {
-            location.href =
-              "/login?next=" + encodeURIComponent("/static/chat.html");
+            location.href = "/login?next=" + encodeURIComponent("/chat");
           }, 2000);
         }
       },
@@ -279,7 +278,7 @@ async function init() {
   try {
     const res = await fetch("/api/me");
     if (res.status === 401) {
-      location.href = "/login?next=" + encodeURIComponent("/static/chat.html");
+      location.href = "/login?next=" + encodeURIComponent("/chat");
     } else if (!res.ok) {
       document.getElementById("userInfo").textContent =
         `服务异常 (${res.status})`;

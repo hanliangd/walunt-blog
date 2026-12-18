@@ -236,3 +236,24 @@ ol {
   display: block; /* 去掉行内基线带来的下偏移 */
   flex: 0 0 auto;
 }
+/* 每个条目内部不折行：备案号不能被拆成「皖ICP备2026041842」+「号」 */
+.site-foot > * {
+  white-space: nowrap;
+}
+/* 手机：改成纵向三行、矩形圆角，避免 fit-content + 多行换行把 footer 撑成圆形 */
+@media (max-width: 600px) {
+  .site-foot {
+    flex-direction: column;
+    width: calc(100vw - 24px);
+    max-width: 340px;
+    gap: 4px;
+    padding: 9px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    box-sizing: border-box;
+  }
+  .site-foot a img {
+    width: 13px;
+  }
+}
