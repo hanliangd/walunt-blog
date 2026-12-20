@@ -2,6 +2,9 @@ import pytest
 from models import User, SessionToken
 from security import hash_password
 from sqlalchemy import select
+from datetime import datetime, timedelta
+from fastapi.testclient import TestClient
+import main
 
 PLAIN_PASSWORD = "hl123qwe"
 
@@ -152,3 +155,148 @@ def test_logout_deletes_session_and_clears_cookie(client, test_session_factory):
         assert session.get(SessionToken, token) is None
     me_response = client.get("/api/me")
     assert me_response.status_code == 401
+
+
+def test_logout_without_cookie_returns_200(client):
+    response = client.post("/api/logout")
+
+    assert response.status_code == 200
+    assert response.json() == {"message": "已退出登录"}
+
+    set_cookie = response.headers.get("set-cookie", "").lower()
+
+    assert "session_token=" in set_cookie
+    assert "max-age=0" in set_cookie
+    assert client.cookies.get("session_token") is None
+
+
+def test_logout_with_invalid_session_clears_cookie(client, test_session_factory):
+    with test_session_factory() as session:
+        user = User(username="hanliang", password_hash=hash_password(PLAIN_PASSWORD))
+        session.add(user)
+        session.commit()
+
+    login_response = client.post(
+        "/api/login",
+        json={"username": "hanliang", "password": PLAIN_PASSWORD},
+    )
+    assert login_response.status_code == 200
+    token = client.cookies.get("session_token")
+    assert token is not None
+
+    # 服务端把 session 删掉，但客户端 Cookie 暂时还在：token 此时已无效
+    with test_session_factory() as session:
+        row = session.get(SessionToken, token)
+        assert row is not None
+        session.delete(row)
+        session.commit()
+
+    response = client.post("/api/logout")
+    assert response.status_code == 200
+    assert response.json() == {"message": "已退出登录"}
+
+    set_cookie = response.headers.get("set-cookie", "").lower()
+    assert "session_token=" in set_cookie
+    assert "max-age=0" in set_cookie
+    assert client.cookies.get("session_token") is None
+
+
+def test_logout_with_expired_session_clears_cookie(client, test_session_factory):
+    with test_session_factory() as session:
+        user = User(username="hanliang", password_hash=hash_password(PLAIN_PASSWORD))
+        session.add(user)
+        session.commit()
+    login_response = client.post(
+        "/api/login",
+        json={"username": "hanliang", "password": PLAIN_PASSWORD},
+    )
+
+    assert login_response.status_code == 200
+    token = client.cookies.get("session_token")
+    assert token is not None
+
+    # 把 session 改成已过期，但浏览器 Cookie 还在
+    with test_session_factory() as session:
+        row = session.get(SessionToken, token)
+        assert row is not None
+        row.expires_at = datetime.now() - timedelta(days=1)
+        session.commit()
+
+    response = client.post("/api/logout")
+    assert response.status_code == 200
+    assert response.json() == {"message": "已退出登录"}
+
+    set_cookie = response.headers.get("set-cookie", "").lower()
+    assert "session_token=" in set_cookie
+    assert "max-age=0" in set_cookie
+    assert client.cookies.get("session_token") is None
+
+    with test_session_factory() as session:
+        assert session.get(SessionToken, token) is None
+
+
+def test_logout_only_deletes_current_session(client, test_session_factory):
+    with test_session_factory() as session:
+        user = User(username="hanliang", password_hash=hash_password(PLAIN_PASSWORD))
+        session.add(user)
+        session.commit()
+    # 第一次登录，拿到 token1
+    first_login = client.post(
+        "/api/login",
+        json={"username": "hanliang", "password": PLAIN_PASSWORD},
+    )
+    assert first_login.status_code == 200
+    first_token = client.cookies.get("session_token")
+    assert first_token is not None
+
+    # 同一用户再登录一次，服务端多一条 session，浏览器 Cookie 被 token2 覆盖
+    second_login = client.post(
+        "/api/login",
+        json={"username": "hanliang", "password": PLAIN_PASSWORD},
+    )
+    assert second_login.status_code == 200
+    second_token = client.cookies.get("session_token")
+    assert second_token is not None
+    assert second_token != first_token
+
+    logout_response = client.post("/api/logout")
+    assert logout_response.status_code == 200
+    assert client.cookies.get("session_token") is None
+
+    with test_session_factory() as session:
+        # 当前 token 被删
+        assert session.get(SessionToken, second_token) is None
+        # 另一个会话还在
+        assert session.get(SessionToken, first_token) is not None
+
+
+def test_login_cookie_secure_only_over_https(client, test_session_factory):
+    with test_session_factory() as session:
+        user = User(username="hanliang", password_hash=hash_password(PLAIN_PASSWORD))
+        session.add(user)
+        session.commit()
+
+    # HTTP：默认的 client，base_url 是 http://testserver
+    http_response = client.post(
+        "/api/login",
+        json={"username": "hanliang", "password": PLAIN_PASSWORD},
+    )
+    assert http_response.status_code == 200
+    http_cookie = http_response.headers["set-cookie"].lower()
+    http_attrs = [p.strip() for p in http_cookie.split(";")]
+    assert "httponly" in http_attrs
+    assert "secure" not in http_attrs
+    assert "samesite=lax" in http_attrs
+
+    # HTTPS：单独建一个 base_url 为 https 的 TestClient，共用同一个临时库
+    with TestClient(main.app, base_url="https://testserver") as https_client:
+        https_response = https_client.post(
+            "/api/login",
+            json={"username": "hanliang", "password": PLAIN_PASSWORD},
+        )
+    assert https_response.status_code == 200
+    https_cookie = https_response.headers["set-cookie"].lower()
+    https_attrs = [p.strip() for p in https_cookie.split(";")]
+    assert "httponly" in https_attrs
+    assert "secure" in https_attrs
+    assert "samesite=lax" in https_attrs
