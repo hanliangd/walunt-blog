@@ -127,3 +127,28 @@ def test_me_returns_current_user_after_login(client, test_session_factory):
     assert data["id"] == expected_user_id
     assert data["username"] == "hanliang"
     assert "password_hash" not in data
+
+
+def test_logout_deletes_session_and_clears_cookie(client, test_session_factory):
+    with test_session_factory() as session:
+        user = User(username="hanliang", password_hash=hash_password(PLAIN_PASSWORD))
+        session.add(user)
+        session.commit()
+    login_response = client.post(
+        "/api/login",
+        json={"username": "hanliang", "password": PLAIN_PASSWORD},
+    )
+    assert login_response.status_code == 200
+    token = client.cookies.get("session_token")
+    assert token is not None
+    logout_response = client.post("/api/logout")
+    assert logout_response.status_code == 200
+    assert logout_response.json() == {"message": "已退出登录"}
+    set_cookie = logout_response.headers.get("set-cookie", "").lower()
+    assert "session_token=" in set_cookie
+    assert "max-age=0" in set_cookie
+    assert client.cookies.get("session_token") is None
+    with test_session_factory() as session:
+        assert session.get(SessionToken, token) is None
+    me_response = client.get("/api/me")
+    assert me_response.status_code == 401

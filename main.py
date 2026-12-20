@@ -342,7 +342,7 @@ def register(data: UserRegister):
 
 
 @app.post("/api/login")
-def login(data: UserLogin, response: Response):
+def login(data: UserLogin, response: Response, request: Request):
     with SessionLocal() as session:
         user = session.scalars(
             select(User).where(User.username == data.username)
@@ -359,9 +359,27 @@ def login(data: UserLogin, response: Response):
             value=token,
             httponly=True,
             samesite="lax",
+            secure=request.url.scheme == "https",
             max_age=7 * 24 * 3600,
         )
         return {"message": "登录成功", "username": user.username}
+
+
+@app.post("/api/logout")
+def logout(response: Response, request: Request):
+    token = request.cookies.get("session_token")
+    if token:
+        with SessionLocal() as session:
+            row = session.get(SessionToken, token)
+            if row:
+                session.delete(row)
+                session.commit()
+    response.delete_cookie(
+        key="session_token",
+        path="/",
+        secure=request.url.scheme == "https",
+    )
+    return {"message": "已退出登录"}
 
 
 @app.get("/api/me", response_model=UserOut)
