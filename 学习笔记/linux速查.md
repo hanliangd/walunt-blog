@@ -31,17 +31,24 @@
 | `ls -ld` | `ls -ld /opt/walunt` | 看**目录本身**，不列内容 |
 | `cd` | `cd /opt/walunt` | 进目录 |
 | `pwd` | `pwd` | 我现在在哪个目录 |
+| `mkdir` | `mkdir /opt/backup/daily` | 建一个目录；父目录不存在会报错 |
+| `mkdir -p` | `mkdir -p /opt/backup/daily` | 建多层目录，父目录不存在也一并建；已存在不报错 |
+| `install -d` | `install -d -m 700 -o root -g root /opt/backup/daily` | 建目录并一次设好权限、属主、属组（B5 用它建 `daily/`） |
+| `touch` | `touch /var/log/walunt-backup.log` | 新建空文件，或只更新已有文件的时间；不写内容 |
 | `cat` | `cat /opt/walunt/.env` | 看小文件全部内容 |
 | `tail -n 50` | `tail -n 50 /var/log/walunt.log` | 看最后 50 行 |
 | `tail -f` | `tail -f /var/log/walunt.err.log` | 实时跟（`Ctrl+C` 只退出看，不影响服务） |
 | `head -n 20` | `head -n 20 /opt/walunt/requirements.txt` | 看前 20 行 |
 | `grep` | `grep -i error /var/log/walunt.log` | 在文件里搜关键字 |
-| `mkdir -p` | `mkdir -p /opt/walunt` | 建目录（已存在也不报错） |
-| `cp` | `cp /opt/walunt/.env /opt/walunt/.env.bak` | 复制（**改配置前先备份**） |
+| `find` | `find /opt/backup/daily -maxdepth 1 -name 'blog-*.db'` | 按条件找文件；先只打印，确认后再考虑删除 |
+| `cp` | `cp /opt/walunt/.env /opt/walunt/.env.bak` | 复制普通文件（**改配置前先备份**）；不要用 `cp blog.db` 当数据库备份 |
+| `cp -r` | `cp -r /opt/walunt/学习笔记 /tmp/notes-copy` | 复制目录（目录不加 `-r` 会报错或漏文件） |
+| `cp -a` | `cp -a /etc/nginx/sites-available/walunt /root/walunt.nginx.bak` | 归档式复制：保留权限、时间等，适合配置快照 |
 | `mv` | `mv /opt/walunt/a.txt /opt/walunt/b.txt` | 改名 / 移动 |
 | `rm -rf` | `rm -rf /opt/walunt/testvenv` | 删目录（**先 `ls` 确认路径**） |
 | `du -sh` | `du -sh /opt/walunt` | 这个目录占多大 |
 | `df -h` | `df -h /` | 磁盘还剩多少 |
+| `stat` | `stat -c '%A %U:%G %s %n' /opt/backup/daily/blog-*.db` | 精确看权限、属主、大小、时间 |
 
 ---
 
@@ -52,6 +59,9 @@
 | `chmod 600` | `chmod 600 /opt/walunt/.env` | **密钥文件**：只有属主能读写 |
 | `chmod 644` | `chmod 644 /opt/walunt/static/index.html` | 普通文件：谁都能读 |
 | `chmod 755` | `chmod 755 /opt/walunt/scripts` | 目录 / 可执行 |
+| `chmod 700` | `chmod 700 /usr/local/sbin/walunt-backup.py` | 只有属主能读、写、执行（脚本 / 私有目录） |
+| `chown` | `chown root:root /usr/local/sbin/walunt-backup.py` | 改属主:属组（备份脚本归 root） |
+| `chown -R` | `chown -R walunt:walunt /opt/walunt/.chroma` | 递归改整个目录；**先确认路径和属主** |
 | `ls -l`（验证） | `ls -l /opt/walunt/.env` | 应显示 `-rw-------` |
 
 **三位数字怎么读**：`4=读 2=写 1=执行`
@@ -60,8 +70,19 @@
  6 0 0
  │ │ └─ 其他人: 0 = 无权限
  │ └─── 同组  : 0 = 无权限
- └───── 属主  : 6 = 读写
+└───── 属主  : 6 = 读写
 ```
+
+**B5 备份的权限组合：**
+
+| 对象 | 权限 | 为什么 |
+|---|---|---|
+| `/opt/backup/daily/`（目录） | `700` | 只有 root 能进入和列出内容；目录的 `x` 位是“能进入”的意思 |
+| `/usr/local/sbin/walunt-backup.py`（脚本） | `700` | root 能运行；其他人不能改脚本 |
+| `blog-YYYY-MM-DD.db`（数据） | `600` | 只有 root 能读写；数据文件不需要执行权限 |
+| `/var/log/walunt-backup.log`（日志） | `600` | 备份日志只给管理员看 |
+
+`umask 077` 是给**之后新建的文件**设默认权限：文件默认变成 600，目录默认变成 700。它不会改变已经存在的文件，所以脚本里 `umask` 之外再写一句 `os.chmod(tmp, 0o600)` 是把最终备份文件的权限钉死；目录和脚本本身仍要单独用 `chmod` / `install -m` 设置。
 
 ---
 
@@ -95,6 +116,30 @@
 
 **服务文件在哪**：`/etc/systemd/system/walunt.service` ✓
 **看它写了什么**：`cat /etc/systemd/system/walunt.service`
+
+---
+
+## ⏰ cron 定时任务
+
+| 命令 | 例子 | 干什么 |
+|---|---|---|
+| `crontab -e` | `crontab -e` | 编辑 root 的定时任务（第一次会问编辑器，选 `1` nano） |
+| `crontab -l` | `crontab -l` | 列出 root 当前的定时任务 |
+| `systemctl is-active cron` | `systemctl is-active cron` | cron 守护进程在不在跑（应为 `active`） |
+| `tail -n 20` | `tail -n 20 /var/log/walunt-backup.log` | 看备份脚本通过 cron 跑出来的输出 |
+
+时间格式（root 的 crontab 里**不写用户名**）：
+
+```text
+分 时 日 月 周  命令
+30 3  *  *  *  /opt/walunt/.venv/bin/python /usr/local/sbin/walunt-backup.py >> /var/log/walunt-backup.log 2>&1
+```
+
+- `30 3 * * *` = 每天 03:30
+- cron 的环境非常干净（PATH 很短）；**Python、脚本、输出文件都写绝对路径**
+- `>>` 是追加日志，`2>&1` 是把错误输出也接到同一个日志
+- 验证定时真的会跑：临时改成 `*/2 * * * *`（每 2 分钟），等 2–3 分钟看日志和文件时间；验证完**改回** `30 3 * * *`
+- `crontab -e` 改的是 `/var/spool/cron/crontabs/root`，这个文件由 crontab 命令管，不要直接编辑
 
 ---
 
@@ -159,8 +204,26 @@
 |---|---|---|
 | `nano` | `nano /etc/systemd/system/walunt.service` | 最简单编辑器（`Ctrl+O` 保存 → `Enter` → `Ctrl+X` 退出） |
 | `nano` 搜索 | `nano` 里按 `Ctrl+W` 输入关键词 | 在文件里搜 |
+| `touch` | `touch /var/log/walunt-backup.log` | 新建空文件，或只更新已有文件的时间；不写内容 |
 | `echo >` | `echo "PORT=80" > /opt/walunt/.env.test` | 把一行写进文件（**会清空原文件** ✗） |
+| `echo >>` | `echo "one line" >> /tmp/notes.txt` | 追加一行到文件末尾 |
+| `cat >` | `cat > /tmp/notes.txt <<'EOF'` … `EOF` | 覆盖写入多行；结束的 `EOF` 必须顶格 |
 | `cat >>` | `cat >> /opt/walunt/.env <<'EOF'` … `EOF` | 追加内容到文件末尾 |
+| `tee` | `echo "one line" \| tee /tmp/notes.txt` | 同时显示到屏幕并覆盖写入文件 |
+| `tee -a` | `echo "one line" \| tee -a /tmp/notes.txt` | 同时显示并追加 |
+| `sed -i` | `sed -i 's/旧文本/新文本/' /path/file` | 直接改文件内容；**先 `cp` 备份，改完再看 diff 或文件** |
+
+> SSH 里粘贴多行 `cat > … <<'EOF'` 容易出错（之前 heredoc 误进过 Python REPL）。改配置/脚本优先用 `nano`；先看提示符 `#` 还是 `>>>`。
+
+### 复制 vs 备份 SQLite
+
+| 方式 | 例子 | 什么时候能用 |
+|---|---|---|
+| `cp` | `cp /opt/walunt/blog.db /tmp/blog.db` | 只在**没有进程写**、或普通静态文件时；正在运行的数据库可能复制到不一致的中间状态 |
+| Python `src.backup(dst)` | `sqlite3.connect(...).backup(...)` | **在线备份 SQLite 的正确方式**；数据库继续被应用写入也能拿到一致快照（B5 脚本用这个） |
+| `sqlite3` CLI `.backup` | `sqlite3 /opt/walunt/blog.db ".backup '/tmp/blog.db'"` | 同样走 SQLite 备份 API；机器上装了 `sqlite3` 才能用 |
+
+`cp` 是文件系统层面的按字节复制；SQLite 备份 API 会通过数据库的锁/备份机制拷出一份可独立打开的数据库。**每日备份不要用 `cp blog.db`。**
 
 ---
 
