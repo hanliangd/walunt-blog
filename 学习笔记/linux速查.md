@@ -143,6 +143,25 @@
 
 ---
 
+## 📜 logrotate（日志轮转）
+
+| 命令 | 例子 | 干什么 |
+|---|---|---|
+| `logrotate -d` | `logrotate -d /etc/logrotate.d/walunt` | **只调试**，打印“会不会转”，不实际改文件 |
+| `logrotate -v -f` | `logrotate -v -f /etc/logrotate.d/walunt` | **真正强制轮转一次**并打印过程（`-f` 忽略今天是否已转过） |
+| `ls` | `ls -lh /var/log/walunt*.log*` | 看归档文件和当前日志是否变小 |
+| `systemctl list-timers` | `systemctl list-timers --all \| grep logrotate` | 看系统 logrotate 定时器上次/下次时间 |
+| `cat` | `cat /etc/logrotate.conf` / `cat /etc/logrotate.d/nginx` | 看全局默认值和系统自带规则 |
+| `grep` | `grep walunt /var/lib/logrotate/status` | 看状态文件里上次轮转时间 |
+
+- 配置放 `/etc/logrotate.d/walunt`；全局默认在 `/etc/logrotate.conf`；系统 timer 会自动读，**不用配 cron**
+- `/var/log` 是组可写目录：walunt 配置里要写 `su root adm`，否则单测时会被安全策略跳过
+- `walunt.log`/`.err.log` 是 systemd `append:` 持有的 fd，用 `copytruncate`（进程不用重启）；nginx 用自己的 `create` + `nginx rotate`
+- 轮转后当前日志是 0 字节正常；访问网站确认新行又出现、`systemctl is-active walunt` = active
+- logrotate 输出括号里的 PID 是 logrotate 自己的，不是 uvicorn
+
+---
+
 ## 🔍 排查
 
 | 命令 | 例子 | 干什么 |
