@@ -73,36 +73,12 @@
         </div>
       </div>
     </div>
-    <div class="content2 card-glass">
-      <div class="song">
-        <img src="{{ music.cover }}" alt="{{ music.title }}" />
-        <div class="media-name">
-          <div>CLOUD MUSIC</div>
-          <h2>{{ music.title }}</h2>
-          <span>{{ music.artist }}</span>
-        </div>
-      </div>
-      <p>{{ music.lyric }}</p>
-      <div class="timeline">
-        <span> 00:00 </span>
-        <div>
-          <span></span>
-        </div>
-        <span> 04:16 </span>
-      </div>
-      <div class="control">
-        <span class="iconfont"> &#xe63c; </span>
-        <div>
-          <span class="iconfont">&#xe620;</span>
-        </div>
-        <span class="iconfont"> &#xe63e; </span>
-      </div>
+    <div class="content2 card-glass" id="musicCard" data-state="loading">
+      <p class="music-loading">音乐加载中…</p>
     </div>
   </div>
 
-  <div class="subject">
-    {% for ch in motto %}<span>{{ ch }}</span>{% endfor %}
-  </div>
+  <div class="subject" id="homeLyric">{{ motto|join("") }}</div>
   <div class="picture">
     {% for group in photos|batch(3) %}
     <li>
@@ -209,4 +185,5 @@
 {% endblock %} {% block scripts %}
 <script type="module" src="/static/status-bar.js"></script>
 <script src="/static/render.js"></script>
+<script type="module" src="/static/music-player.js"></script>
 {% endblock %}
