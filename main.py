@@ -5,7 +5,7 @@ import httpx
 import os
 from dotenv import load_dotenv
 from pathlib import Path
-from models import SessionLocal, User, Post, SessionToken
+from models import SessionLocal, User, Post, SessionToken, MusicTrack
 from sqlalchemy import func, select
 from security import hash_password
 from security import verify_password
@@ -150,6 +150,17 @@ class UserLogin(BaseModel):
     password: str
 
 
+class MusicTrackOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    artist: str
+    cover_url: str
+    audio_url: str
+    lyric_url: str
+
+
 @app.get("/", include_in_schema=False)
 def index_page(request: Request):
     return templates.TemplateResponse(request, "index.html", homepage_context())
@@ -255,6 +266,18 @@ def homepage_context() -> dict:
     路由时生效），所以这里显式校验一次，避免模板静默少一块内容。
     """
     return HomepageResponse(**get_homepage()).model_dump()
+
+
+@app.get("/api/music", response_model=list[MusicTrackOut])
+def get_music():
+    with SessionLocal() as session:
+        tracks = session.scalars(
+            select(MusicTrack)
+            .where(MusicTrack.enabled.is_(True))
+            .order_by(MusicTrack.sort_order, MusicTrack.id)
+        ).all()
+
+        return tracks
 
 
 @app.get("/api/post", response_model=list[PostOut])

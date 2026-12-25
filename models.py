@@ -95,6 +95,23 @@ class Conversation(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
 
+class MusicTrack(Base):
+    __tablename__ = "music_tracks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str]
+    artist: Mapped[str]
+    cover_url: Mapped[str]
+    audio_url: Mapped[str]
+    lyric_url: Mapped[str]
+    sort_order: Mapped[int] = mapped_column(server_default=text("0"))
+    enabled: Mapped[bool] = mapped_column(server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=func.current_timestamp(),
+    )
+
+
 DB_PATH = BASE_DIR / "blog.db"
 engine = create_engine(f"sqlite:///{DB_PATH.as_posix()}")
 
