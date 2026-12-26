@@ -438,6 +438,21 @@ header .subject:not(.is-lyric) {
   letter-spacing: 0.16em;
   text-indent: 0.16em;
 }
+header .subject.is-lyric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.35;
+  white-space: normal;
+}
+header .subject .lyric-line {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 /* =========================================================
    照片墙（原站「封面图片卡」的原生 CSS 版）
    ---------------------------------------------------------

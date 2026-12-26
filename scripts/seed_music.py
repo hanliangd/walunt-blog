@@ -37,6 +37,15 @@ MUSIC_TRACKS = [
         "sort_order": 1,
         "enabled": True,
     },
+    {
+        "title": "远航星的告别",
+        "artist": "鸣潮先约电台",
+        "cover_url": "/static/music/远航星的告别.jpg",
+        "audio_url": "/static/music/远航星的告别.mp3",
+        "lyric_url": "/static/music/远航星的告别.lrc",
+        "sort_order": 2,
+        "enabled": True,
+    },
 ]
 
 REQUIRED_FIELDS = (

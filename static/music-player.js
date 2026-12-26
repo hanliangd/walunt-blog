@@ -13,7 +13,7 @@ function formatTime(value) {
 }
 
 function parseLrc(text) {
-  const lines = [];
+  const groupedLines = new Map();
   const linePattern = /^\[(\d{2,3}):(\d{2})(?:\.(\d{2,3}))?\](.*)$/;
 
   for (const rawLine of text.split(/\r?\n/)) {
@@ -34,10 +34,19 @@ function parseLrc(text) {
       continue;
     }
 
-    lines.push({ time, text: content });
+    const timeKey = time.toFixed(3);
+
+    if (!groupedLines.has(timeKey)) {
+      groupedLines.set(timeKey, {
+        time,
+        lines: [],
+      });
+    }
+
+    groupedLines.get(timeKey).lines.push(content);
   }
 
-  return lines.sort((a, b) => a.time - b.time);
+  return Array.from(groupedLines.values()).sort((a, b) => a.time - b.time);
 }
 
 async function loadTracks() {
@@ -110,10 +119,27 @@ async function initMusicPlayer() {
       status.textContent = text;
     }
 
-    function syncLyric() {
-      if (audio.paused || lyrics.length === 0) {
+    function renderLyric(lines) {
+      if (!lines || lines.length === 0) {
         lyricElement.textContent = defaultLyric;
         lyricElement.classList.remove("is-lyric");
+        return;
+      }
+
+      const lineElements = lines.map((text) => {
+        const line = document.createElement("span");
+        line.className = "lyric-line";
+        line.textContent = text;
+        return line;
+      });
+
+      lyricElement.replaceChildren(...lineElements);
+      lyricElement.classList.add("is-lyric");
+    }
+
+    function syncLyric() {
+      if (audio.paused || lyrics.length === 0) {
+        renderLyric(null);
         return;
       }
 
@@ -132,9 +158,8 @@ async function initMusicPlayer() {
       }
 
       activeLyricIndex = nextIndex;
-      lyricElement.textContent =
-        nextIndex >= 0 ? lyrics[nextIndex].text : defaultLyric;
-      lyricElement.classList.toggle("is-lyric", nextIndex >= 0);
+
+      renderLyric(nextIndex >= 0 ? lyrics[nextIndex].lines : null);
     }
 
     function updateProgress() {
