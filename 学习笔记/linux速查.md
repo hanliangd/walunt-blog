@@ -34,6 +34,7 @@
 | `mkdir` | `mkdir /opt/backup/daily` | 建一个目录；父目录不存在会报错 |
 | `mkdir -p` | `mkdir -p /opt/backup/daily` | 建多层目录，父目录不存在也一并建；已存在不报错 |
 | `install -d` | `install -d -m 700 -o root -g root /opt/backup/daily` | 建目录并一次设好权限、属主、属组（B5 用它建 `daily/`） |
+| `install 文件` | `install -o walunt -g walunt -m 644 /tmp/pkg/main.py /opt/walunt/main.py` | 覆盖单个文件，同时设好属主、属组和权限；比先 `cp` 再 `chown` 少两步 |
 | `touch` | `touch /var/log/walunt-backup.log` | 新建空文件，或只更新已有文件的时间；不写内容 |
 | `cat` | `cat /opt/walunt/.env` | 看小文件全部内容 |
 | `tail -n 50` | `tail -n 50 /var/log/walunt.log` | 看最后 50 行 |
@@ -41,9 +42,11 @@
 | `head -n 20` | `head -n 20 /opt/walunt/requirements.txt` | 看前 20 行 |
 | `grep` | `grep -i error /var/log/walunt.log` | 在文件里搜关键字 |
 | `find` | `find /opt/backup/daily -maxdepth 1 -name 'blog-*.db'` | 按条件找文件；先只打印，确认后再考虑删除 |
+| `find -printf` | `find /tmp/walunt-music-20261226 -maxdepth 4 -type f -printf '%P\n' \| sort` | 检查 staging 结构；`%P` 只显示相对 staging 根目录的路径 |
 | `cp` | `cp /opt/walunt/.env /opt/walunt/.env.bak` | 复制普通文件（**改配置前先备份**）；不要用 `cp blog.db` 当数据库备份 |
 | `cp -r` | `cp -r /opt/walunt/学习笔记 /tmp/notes-copy` | 复制目录（目录不加 `-r` 会报错或漏文件） |
 | `cp -a` | `cp -a /etc/nginx/sites-available/walunt /root/walunt.nginx.bak` | 归档式复制：保留权限、时间等，适合配置快照 |
+| `cp -a 源/. 目标/` | `cp -a /tmp/walunt-music-20261226/static/music/. /opt/walunt/static/music/` | 只复制源目录里面的内容到已有目录；`/.` 避免套成 `music/music/` |
 | `mv` | `mv /opt/walunt/a.txt /opt/walunt/b.txt` | 改名 / 移动 |
 | `rm -rf` | `rm -rf /opt/walunt/testvenv` | 删目录（**先 `ls` 确认路径**） |
 | `du -sh` | `du -sh /opt/walunt` | 这个目录占多大 |
@@ -113,6 +116,8 @@
 | `is-enabled` | `systemctl is-enabled walunt` | 只输出 `enabled` / `disabled` |
 | `daemon-reload` | `systemctl daemon-reload` | **改过 `.service` 文件必须跑** |
 | `list-units` | `systemctl list-units --type=service --state=running` | 现在都在跑什么服务 |
+| `systemctl cat` | `systemctl cat walunt` | 打印最终生效的 unit 文件，比直接 `cat /etc/...` 更接近 systemd 实际读取内容 |
+| `sleep` | `systemctl start walunt && sleep 8 && systemctl is-active walunt` | 启动后等 8 秒再检查；uvicorn 导入依赖需要几秒，立即查容易误判 |
 
 **服务文件在哪**：`/etc/systemd/system/walunt.service` ✓
 **看它写了什么**：`cat /etc/systemd/system/walunt.service`
@@ -196,6 +201,7 @@
 | `curl -I` | `curl -I http://127.0.0.1/` | 只看响应头（含状态码） |
 | `curl -o /dev/null -w` | `curl -o /dev/null -w "%{http_code}\n" http://127.0.0.1/` | 只要状态码（**最常用**） |
 | `curl -s` | `curl -s http://127.0.0.1/api/post \| head -c 300` | 看返回内容前 300 字节 |
+| `curl -fsS` | `curl -fsS https://walunt.com/api/music` | `-f` 遇 4xx/5xx 失败；`-s` 静默进度；`-S` 保留网络错误，适合脚本验收 |
 | `curl -x` | `curl -I -x http://127.0.0.1:7897 https://github.com` | 走代理测（本机调 GitHub 用） |
 
 **状态码速记**：`200` 正常 ✓ `307` 重定向 ✓ `404` 路径不对 ✗ `401` 没登录 ✗ `500` 后端炸了 ✗ `000` **连不上**（服务没起 / 端口没开）
@@ -208,12 +214,28 @@
 |---|---|---|
 | `tar -xzf -C` | `tar -xzf /opt/walunt/walunt.tar.gz -C /opt/walunt` | 解 tar.gz（**大写 C** 是目标目录） |
 | `tar -xzf`（先 `cd`）| `cd /opt/walunt && tar -xzf notes.tar.gz` | 等价写法：**先切目录就不用 `-C`** ✓ |
+| `tar -xf -C` | `tar -xf /tmp/walunt-music-20261226.tar -C /tmp/walunt-music-20261226` | 解**不压缩**的 `.tar`；音乐部署包没有再 gzip |
 | `tar -czf` | `tar -czf /tmp/img.tar.gz -C /opt/walunt/static img` | 打 tar.gz |
 | `tar -tzf` | `tar -tzf /opt/walunt/walunt.tar.gz \| head -20` | 不解压，先看里面有什么 |
 | `unzip -o -d` | `unzip -o /opt/walunt/chroma.zip -d /opt/walunt` | 解 zip（**小写 d** 是目标目录） |
 | `unzip -l` | `unzip -l /opt/walunt/chroma.zip` | 不解压，看列表 |
 
 > ⚠️ **`-C` 和 `-d` 别记混**：`tar` 用大写 `-C`，`unzip` 用小写 `-d`。
+
+---
+
+## 🚀 部署切换（音乐模块实录）
+
+| 命令 | 例子 | 干什么 |
+|---|---|---|
+| `runuser -u` | `runuser -u walunt -- /bin/bash -lc 'cd /opt/walunt && .venv/bin/python -m alembic upgrade head'` | 以 `walunt` 身份运行命令；`--` 后面是被执行命令，适合让迁移/导入创建的数据库文件仍属于 `walunt` |
+| Alembic current | `runuser -u walunt -- /bin/bash -lc 'cd /opt/walunt && .venv/bin/python -m alembic current'` | 查当前迁移版本；版本显示 head 不等于表一定存在，建表迁移还要查表 |
+| Alembic upgrade | `runuser -u walunt -- /bin/bash -lc 'cd /opt/walunt && .venv/bin/python -m alembic upgrade head'` | 执行未应用的迁移 |
+| 批量导入曲目 | `runuser -u walunt -- /bin/bash -lc 'cd /opt/walunt && .venv/bin/python scripts/seed_music.py'` | 运行音乐导入脚本；脚本会检查静态素材文件并新增/更新 `music_tracks` |
+| `install -d` 建空目录 | `install -d -o walunt -g walunt -m 755 static/music scripts` | 部署前先建新目录并设好属主/权限 |
+| `install` 覆盖文件 | `install -o walunt -g walunt -m 644 /tmp/stage/main.py /opt/walunt/main.py` | 覆盖单个文件同时定型权限和属主 |
+
+部署依赖顺序：**备份 DB → 停服务 → 素材/模型/迁移/脚本 → `alembic upgrade head` → 导入数据 → `main.py`/模板/CSS/JS → 启动 → `curl -fsS` 验证**。
 
 ---
 
@@ -231,6 +253,7 @@
 | `tee` | `echo "one line" \| tee /tmp/notes.txt` | 同时显示到屏幕并覆盖写入文件 |
 | `tee -a` | `echo "one line" \| tee -a /tmp/notes.txt` | 同时显示并追加 |
 | `sed -i` | `sed -i 's/旧文本/新文本/' /path/file` | 直接改文件内容；**先 `cp` 备份，改完再看 diff 或文件** |
+| `sed -i` 换分隔符 | `sed -i 's#index修改版.css?v=20261113-3#index修改版.css?v=20261226-1#' templates/index.html` | 旧文本含 `/` 时可用 `#` 当分隔符，省掉反斜杠转义 |
 
 > SSH 里粘贴多行 `cat > … <<'EOF'` 容易出错（之前 heredoc 误进过 Python REPL）。改配置/脚本优先用 `nano`；先看提示符 `#` 还是 `>>>`。
 
