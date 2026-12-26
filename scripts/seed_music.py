@@ -46,6 +46,15 @@ MUSIC_TRACKS = [
         "sort_order": 2,
         "enabled": True,
     },
+    {
+        "title": "Against the Tide(逆潮)",
+        "artist": "鸣潮先约电台",
+        "cover_url": "/static/music/Against the Tide.jpg",
+        "audio_url": "/static/music/Against the Tide.mp3",
+        "lyric_url": "/static/music/Against the Tide.lrc",
+        "sort_order": 3,
+        "enabled": True,
+    },
 ]
 
 REQUIRED_FIELDS = (
