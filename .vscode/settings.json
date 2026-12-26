@@ -52,5 +52,17 @@
       "envManager": "ms-python.python:venv",
       "packageManager": "ms-python.python:pip"
     }
-  ]
+  ],
+
+  // Jinja 模板不要使用 HTML 自动格式化
+  "[html]": {
+    "editor.formatOnSave": false
+  },
+  "[jinja-html]": {
+    "editor.formatOnSave": false
+  },
+
+  // 让 Prettier 扩展也读取忽略文件
+  "prettier.ignorePath": ".prettierignore"
+
 }
