@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block bodyclass %}music-page-body{% endblock %}
+{% block title %}音乐 · walunt の宝藏之地{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="/static/music-page.css?v=20261226-3" />
+{% endblock %}
+
+{% block content %}
+<main class="music-page">
+  {% if current_track %}
+  <section
+    class="music-player-card card-glass"
+    id="musicPagePlayer"
+    data-current-index="{{ current_index }}"
+    data-state="ready"
+  >
+    <div class="music-player-top">
+      <button
+        class="music-menu-button"
+        id="musicPlaylistToggle"
+        type="button"
+        aria-label="打开歌单"
+        aria-controls="musicPlaylist"
+        aria-expanded="false"
+      >
+        <span aria-hidden="true">☰</span>
+        <span>歌单</span>
+      </button>
+
+      <span class="music-card-label">CLOUD MUSIC</span>
+    </div>
+
+    <div class="music-disc-wrap">
+      <img
+        class="music-disc"
+        id="musicPageCover"
+        src="{{ current_track.cover_url }}"
+        alt="{{ current_track.title }} - {{ current_track.artist }}"
+      />
+    </div>
+
+    <div class="music-track-info">
+      <h1 id="musicPageTitle">{{ current_track.title }}</h1>
+      <p id="musicPageArtist">{{ current_track.artist }}</p>
+      <span id="musicPageStatus">点击播放</span>
+    </div>
+
+    <div class="music-page-controls">
+      <button
+        class="music-round-button"
+        id="musicPagePrev"
+        type="button"
+        aria-label="上一首"
+      >
+        <span class="iconfont">&#xe63c;</span>
+      </button>
+
+      <button
+        class="music-play-button"
+        id="musicPageToggle"
+        type="button"
+        aria-label="播放"
+      >
+        <span id="musicPagePlayIcon">▶</span>
+      </button>
+
+      <button
+        class="music-round-button"
+        id="musicPageNext"
+        type="button"
+        aria-label="下一首"
+      >
+        <span class="iconfont">&#xe63e;</span>
+      </button>
+    </div>
+
+    <div class="music-page-progress-row">
+      <span id="musicPageCurrent">00:00</span>
+
+      <div
+        class="music-page-progress"
+        id="musicPageProgress"
+        role="slider"
+        tabindex="0"
+        aria-label="播放进度"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <span id="musicPageProgressDot"></span>
+      </div>
+
+      <span id="musicPageDuration">00:00</span>
+    </div>
+
+    <aside
+      class="music-playlist card-glass"
+      id="musicPlaylist"
+      aria-label="音乐歌单"
+      hidden
+    >
+      <div class="music-playlist-header">
+        <strong>播放列表</strong>
+        <span>{{ tracks|length }} 首</span>
+      </div>
+
+      <ol class="music-playlist-items">
+        {% for track in tracks %}
+        <li>
+          <button
+            class="music-playlist-item{% if loop.index0 == current_index %} is-active{% endif %}"
+            type="button"
+            data-track-index="{{ loop.index0 }}"
+            {% if loop.index0 == current_index %}aria-current="true"{% endif %}
+          >
+            <img src="{{ track.cover_url }}" alt="" />
+            <span>
+              <strong>{{ track.title }}</strong>
+              <small>{{ track.artist }}</small>
+            </span>
+            <span class="music-playlist-icon">
+              {% if loop.index0 == current_index %}▶{% else %}{{ loop.index }}{% endif %}
+            </span>
+          </button>
+        </li>
+        {% endfor %}
+      </ol>
+    </aside>
+  </section>
+
+  <section
+    class="music-lyrics-card card-glass"
+    id="musicLyricsCard"
+    data-lyric-url="{{ current_track.lyric_url }}"
+  >
+    <header class="music-lyrics-header">
+      <div>
+        <span>NOW PLAYING</span>
+        <h1 id="musicLyricsTitle">{{ current_track.title }}</h1>
+      </div>
+      <p id="musicLyricsArtist">{{ current_track.artist }}</p>
+    </header>
+
+    <div
+      class="music-lyrics-viewport"
+      id="musicLyrics"
+      aria-label="{{ current_track.title }}歌词"
+      tabindex="0"
+    >
+      <p class="music-lyrics-placeholder">歌词加载中…</p>
+    </div>
+  </section>
+
+  <audio id="musicPageAudio" preload="metadata"></audio>
+  {% else %}
+  <section class="music-empty card-glass">
+    <h1>暂时没有音乐</h1>
+    <p>曲库准备好以后，这里会出现播放器。</p>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/music-page.js"></script>
+{% endblock %}

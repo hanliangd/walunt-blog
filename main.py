@@ -268,6 +268,28 @@ def homepage_context() -> dict:
     return HomepageResponse(**get_homepage()).model_dump()
 
 
+@app.get("/music", include_in_schema=False)
+def music_page(request: Request):
+    with SessionLocal() as session:
+        rows = session.scalars(
+            select(MusicTrack)
+            .where(MusicTrack.enabled.is_(True))
+            .order_by(MusicTrack.sort_order, MusicTrack.id)
+        ).all()
+
+        tracks = [MusicTrackOut.model_validate(track).model_dump() for track in rows]
+
+        return templates.TemplateResponse(
+            request,
+            "music.html",
+            {
+                "tracks": tracks,
+                "current_track": tracks[0] if tracks else None,
+                "current_index": 0,
+            },
+        )
+
+
 @app.get("/api/music", response_model=list[MusicTrackOut])
 def get_music():
     with SessionLocal() as session:
